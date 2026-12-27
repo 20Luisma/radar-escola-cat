@@ -288,5 +288,6 @@ export function renderCentreDetailBody(container, item, lang) {
   table.appendChild(tbody);
   wrap.appendChild(table);
   tableBlock.appendChild(wrap);
+  tableBlock.appendChild(el('p', 'panel-meta', t(lang, 'detailTableNote')));
   container.appendChild(tableBlock);
 }
