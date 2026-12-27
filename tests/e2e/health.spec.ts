@@ -22,10 +22,24 @@ test.describe('Radar Escola CAT Bootstrap E2E', () => {
     expect(cspErrors).toEqual([]);
   });
 
-  test('returns 200 on /llms.txt and 404 on unknown route', async ({ request }) => {
+  test('returns 200 on /llms.txt, /api/locations, /mcp tools/list, and 404 on unknown route', async ({
+    request
+  }) => {
     const llms = await request.get('/llms.txt');
     expect(llms.status()).toBe(200);
     expect(llms.headers()['content-type']).toContain('text/plain');
+
+    const locations = await request.get('/api/locations');
+    expect(locations.status()).toBe(200);
+    const locBody = (await locations.json()) as { catalog: { totalCentres: number } };
+    expect(locBody.catalog.totalCentres).toBeGreaterThan(0);
+
+    const mcp = await request.post('/mcp', {
+      data: { jsonrpc: '2.0', id: 1, method: 'tools/list' }
+    });
+    expect(mcp.status()).toBe(200);
+    const mcpBody = (await mcp.json()) as { result: { tools: unknown[] } };
+    expect(mcpBody.result.tools).toHaveLength(4);
 
     const missing = await request.get('/ruta-inexistente');
     expect(missing.status()).toBe(404);

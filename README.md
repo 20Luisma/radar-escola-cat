@@ -8,25 +8,37 @@
 
 Aplicación web pública, open-source y gratuita (**0 cuentas obligatorias, 0 claves de API de pago**) para unificar en un solo mapa los **datos oficiales del curso `2026/2027` de centros educativos, preinscripción escolar (`I3`–`ESO`) y oferta/asignación de Bachillerato y FP en Catalunya**, cruzando fuentes abiertas de **Transparència Catalunya / Departament d'Educació** (CC BY 4.0).
 
-> **Estado actual:** semilla base verificada (ITV 7/7 + CI en verde + `/api/health` + `/llms.txt` + shell WCAG 2.1 AA) lista para construir el MVP antes de las jornadas de puertas abiertas de febrero de 2027.
+> **Estado actual:** dominio puro `2026/2027`, caché JSON atómica, cliente Socrata resiliente, API REST de solo lectura (`/api/locations`, `/api/centres`, `/api/centres/:codi`, `/api/radiografia`) y servidor MCP remoto Streamable HTTP (`POST /mcp` + `server.json`) completados con ITV 7/7 + CI en verde. Próximo hito: mapa Leaflet local e interfaz bilingüe CA/ES.
 
-## Arquitectura planificada
+## Arquitectura
 
 ```mermaid
 flowchart LR
   WEB["Web UI (Leaflet local · CA/ES · WCAG AA)"]
-  INT["Interfaces (node:http · API REST · MCP · CSP)"]
-  APP["Aplicación (Orquestación por codi_centre)"]
-  DOM["Dominio Puro (Normalizadores 2026/2027 · Ocupación)"]
-  INF["Infraestructura (JsonDiskCache · SocrataClient · ErrorLogger)"]
+  AI["Agentes IA (Streamable HTTP MCP · /mcp)"]
+  INT["Interfaces (node:http · apiRouter · mcpHandler · queryParser · CSP)"]
+  APP["Aplicación (RadarService · orquestación por codi_centre)"]
+  DOM["Dominio Puro (Normalizadores 2026/2027 · Ocupación sin rankings)"]
+  INF["Infraestructura (AtomicDiskCache · SocrataClient · RateLimiter · ErrorLogger)"]
   SRC["Fuentes Oficiales (Transparència Catalunya CC BY 4.0)"]
 
   WEB --> INT
+  AI --> INT
   INT --> APP
   APP --> DOM
   APP --> INF
   INF --> SRC
 ```
+
+## Endpoints REST y servidor MCP remoto (`2026/2027`, solo lectura)
+
+- `GET /api/health` — Estado del servicio, curso (`2026/2027`) y modo (`live` / `fixtures`).
+- `GET /api/locations` — Catálogo territorial de comarcas, municipios y distritos.
+- `GET /api/centres` — Búsqueda filtrada y paginada en orden alfabético (`comarca`, `municipi`, `districte`, `naturalesa`, `etapa`, `nivell`, `demanda`, `q`, `bbox`, `limit`, `offset`).
+- `GET /api/centres/:codi` — Detalle y registros de asignación por `codi_centre`.
+- `GET /api/radiografia` — Agregados objetivos por etapa y nivel de demanda.
+- `POST /mcp` — Servidor MCP Streamable HTTP (JSON-RPC 2.0) con 4 herramientas de solo lectura: `list_locations`, `search_centres`, `get_centre_detail` y `get_territory_radiografia`. Metadatos para registro en [`server.json`](server.json).
+- `GET /llms.txt` — Resumen legible por máquinas para agentes de IA y buscadores.
 
 ## Fuentes oficiales verificadas (`2026/2027`, CC BY 4.0)
 
