@@ -1,0 +1,35 @@
+{
+  "name": "radar-escola-cat",
+  "version": "0.1.0",
+  "description": "Visor open-source y servidor MCP con datos públicos 2026/2027 de centros educativos, preinscripción escolar (I3-ESO) y FP en Catalunya (CC BY 4.0).",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/20Luisma/radar-escola-cat.git"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "tsx watch src/interfaces/http/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/interfaces/http/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "audit:deps": "npm audit --audit-level=moderate"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.1",
+    "@types/node": "^22.13.10",
+    "@vitest/coverage-v8": "^5.1.2",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^5.1.2"
+  }
+}

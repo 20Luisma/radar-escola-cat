@@ -1,0 +1,21 @@
+# Radar Escola CAT
+
+> Public, open-source, zero-cost web application and planned read-only Model Context Protocol (MCP) server unifying official **2026/2027** education open data in Catalonia (Català / Español): schools, compulsory pre-enrollment (I3–ESO), and Baccalaureate/FP seat assignments, powered by Generalitat de Catalunya / Departament d'Educació (CC BY 4.0) with zero paid API keys and zero user tracking.
+
+- Source Code (MIT): https://github.com/20Luisma/radar-escola-cat
+- Planned Public URL: https://escola.creawebes.com
+
+## Public HTTP Endpoints (Bootstrap)
+
+- `GET /api/health` — Service status, course (`2026/2027`) and runtime mode (`live` or `fixtures`).
+- `GET /llms.txt` — Machine-readable summary for AI agents and search engines.
+
+## Planned Official Data Sources (`2026/2027`, CC BY 4.0)
+
+- Directori de centres docents anual (`kvmv-ahh4`): https://analisi.transparenciacatalunya.cat/d/kvmv-ahh4
+- Estadística d'assignació de places de Preinscripció obligatòria i Infantil 2n cicle (`99md-r3rq`): https://analisi.transparenciacatalunya.cat/d/99md-r3rq
+- Estadística d'assignació de places post-obligatòria Batxillerat i FP (`wjaf-jxmt`): https://analisi.transparenciacatalunya.cat/d/wjaf-jxmt
+
+## Disclaimer
+
+Radar Escola CAT is an independent, unofficial open-source project by CREAWEBES (MIT License). It does not publish school rankings or replace official pre-enrollment channels from the Departament d'Educació. Data is shown as published by Generalitat de Catalunya; accuracy, timeliness, and upstream errors remain the sole responsibility of the issuing authority.

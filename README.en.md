@@ -1,0 +1,57 @@
+[Español](README.md) | [English]
+
+# Radar Escola CAT
+
+[![CI](https://github.com/20Luisma/radar-escola-cat/actions/workflows/ci.yml/badge.svg)](https://github.com/20Luisma/radar-escola-cat/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Open Data](https://img.shields.io/badge/Open%20Data-CC%20BY%204.0-0284c7)](https://analisi.transparenciacatalunya.cat)
+
+Public, open-source, zero-cost web application (**no accounts, no paid API keys**) unifying **official `2026/2027` open data on schools, compulsory pre-enrollment (`I3`–`ESO`), and Baccalaureate/Vocational Training (FP) seat assignments across Catalonia**, powered by **Transparència Catalunya / Departament d'Educació** (CC BY 4.0).
+
+> **Current status:** verified bootstrap seed (Code ITV 7/7 + green CI + `/api/health` + `/llms.txt` + WCAG 2.1 AA shell), ready to build the MVP ahead of February 2027 school open days.
+
+## Planned architecture
+
+```mermaid
+flowchart LR
+  WEB["Web UI (Local Leaflet · CA/ES · WCAG AA)"]
+  INT["Interfaces (node:http · REST API · MCP · CSP)"]
+  APP["Application (Orchestration by codi_centre)"]
+  DOM["Pure Domain (2026/2027 Normalizers · Demand Metrics)"]
+  INF["Infrastructure (JsonDiskCache · SocrataClient · ErrorLogger)"]
+  SRC["Official Sources (Transparència Catalunya CC BY 4.0)"]
+
+  WEB --> INT
+  INT --> APP
+  APP --> DOM
+  APP --> INF
+  INF --> SRC
+```
+
+## Verified official sources (`2026/2027`, CC BY 4.0)
+
+- [Annual school directory (`kvmv-ahh4`)](https://analisi.transparenciacatalunya.cat/d/kvmv-ahh4) — GPS coordinates, ownership type, and education stages.
+- [Compulsory & early-childhood pre-enrollment seat assignments (`99md-r3rq`)](https://analisi.transparenciacatalunya.cat/d/99md-r3rq) — initial seat supply, groups, and first-choice assignments.
+- [Post-compulsory Baccalaureate & FP pre-enrollment assignments (`wjaf-jxmt`)](https://analisi.transparenciacatalunya.cat/d/wjaf-jxmt) — seats, shift, first and second rounds.
+
+## Quick local run (Mac / Linux)
+
+Requirements: **Node.js >= 22 LTS**.
+
+```bash
+git clone https://github.com/20Luisma/radar-escola-cat.git && cd radar-escola-cat && npm ci && npm run build && npm start
+```
+
+Open in your browser: `http://127.0.0.1:4192` (`GET /api/health`, `GET /llms.txt`).
+
+## Local quality & tests
+
+```bash
+npm run typecheck && npm run test:coverage && npm run build && npm run test:e2e && npm run audit:deps
+```
+
+Environment variables are documented in [`.env.example`](.env.example). Architecture decisions live in [`docs/adr/`](docs/adr/).
+
+## Legal notice
+
+Radar Escola CAT is an independent, unofficial open-source project (CREAWEBES · MIT License). It does not rank schools or replace official pre-enrollment channels from the Departament d'Educació. Data is shown as published by Generalitat de Catalunya (CC BY 4.0); CREAWEBES is not responsible for errors, omissions, or delays in upstream sources.
