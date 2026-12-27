@@ -8,13 +8,13 @@
 
 Public, open-source, zero-cost web application (**no accounts, no paid API keys**) unifying **official `2026/2027` open data on schools, compulsory pre-enrollment (`I3`–`ESO`), and Baccalaureate/Vocational Training (FP) seat assignments across Catalonia**, powered by **Transparència Catalunya / Departament d'Educació** (CC BY 4.0).
 
-> **Current status:** pure `2026/2027` domain, atomic JSON disk cache, resilient Socrata client, read-only REST API (`/api/locations`, `/api/centres`, `/api/centres/:codi`, `/api/radiografia`), and remote Streamable HTTP MCP server (`POST /mcp` + `server.json`) completed with Code ITV 7/7 + green CI. Next milestone: local Leaflet map and bilingual CA/ES UI.
+> **Current status:** full local MVP — pure `2026/2027` domain, atomic JSON disk cache, resilient Socrata client, read-only REST API, remote Streamable HTTP MCP server (`POST /mcp` + `server.json`), and bilingual **CA / ES** web UI featuring a **self-hosted Leaflet map**, filters, territory overview, detail modal, and light/dark **WCAG 2.1 AA** theme.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  WEB["Web UI (Local Leaflet · CA/ES · WCAG AA)"]
+  WEB["Web UI (Leaflet /vendor/leaflet · CA/ES · WCAG AA)"]
   AI["AI Agents (Streamable HTTP MCP · /mcp)"]
   INT["Interfaces (node:http · apiRouter · mcpHandler · queryParser · CSP)"]
   APP["Application (RadarService · orchestration by codi_centre)"]
@@ -29,6 +29,14 @@ flowchart LR
   APP --> INF
   INF --> SRC
 ```
+
+## Key web UI capabilities (`2026/2027`)
+
+- **Self-hosted Leaflet map** (`/vendor/leaflet/*` allow-listed anti-traversal route under strict CSP with zero `unsafe-inline`).
+- **Objective first-choice demand thermometer** (high ≥ 90%, moderate 60–89%, low < 60%, no initial offer) with **zero school rankings** and alphabetical A–Z sorting.
+- **Cascading filters** by comarca, municipality, district, stage (`I3`–`ESO`, `Batxillerat`, `FP`), ownership (`Public` / `Private`), demand bracket, and free-text search.
+- **Territory overview KPIs and accessible detail modal** (`max-height: 90vh`, `Escape` dismissal, focus restoration).
+- **Bilingual CA / ES and light / dark theme** persisted in `localStorage` with **WCAG 2.1 AA** compliance.
 
 ## REST endpoints & remote MCP server (`2026/2027`, read-only)
 

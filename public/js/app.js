@@ -1,15 +1,341 @@
-const statusNode = document.getElementById('health-status');
+import { applyStaticTranslations, t } from './i18n.js';
+import { createMapController } from './mapView.js';
+import {
+  populateSelect,
+  renderCentreDetailBody,
+  renderCentresList,
+  renderRadiografia
+} from './renderers.js';
 
-async function checkHealth() {
-  if (!statusNode) return;
+const PAGE_SIZE = 50;
+
+function readStorage(key, fallback) {
   try {
-    const res = await fetch('/api/health');
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    statusNode.textContent = `Servei actiu (${data.mode})`;
+    return window.localStorage.getItem(key) || fallback;
   } catch {
-    statusNode.textContent = 'Servei no disponible';
+    return fallback;
   }
 }
 
-void checkHealth();
+function writeStorage(key, value) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage errors in restricted browsing contexts.
+  }
+}
+
+const state = {
+  lang: readStorage('radar-escola-lang', 'ca') === 'es' ? 'es' : 'ca',
+  theme: readStorage('radar-escola-theme', 'light') === 'dark' ? 'dark' : 'light',
+  mode: 'live',
+  catalog: null,
+  offset: 0,
+  total: 0,
+  lastItems: [],
+  lastRadiografia: null,
+  activeDetail: null,
+  lastTrigger: null,
+  searchTimer: null
+};
+
+const dom = {
+  health: document.getElementById('health-status'),
+  langToggle: document.getElementById('lang-toggle'),
+  themeToggle: document.getElementById('theme-toggle'),
+  form: document.getElementById('filters-form'),
+  comarca: document.getElementById('filter-comarca'),
+  municipi: document.getElementById('filter-municipi'),
+  districte: document.getElementById('filter-districte'),
+  etapa: document.getElementById('filter-etapa'),
+  naturalesa: document.getElementById('filter-naturalesa'),
+  demanda: document.getElementById('filter-demanda'),
+  q: document.getElementById('filter-q'),
+  reset: document.getElementById('filters-reset'),
+  kpis: document.getElementById('radiografia-kpis'),
+  mapStatus: document.getElementById('map-status'),
+  list: document.getElementById('centres-list'),
+  resultsCount: document.getElementById('results-count'),
+  pagePrev: document.getElementById('page-prev'),
+  pageNext: document.getElementById('page-next'),
+  pageInfo: document.getElementById('page-info'),
+  modal: document.getElementById('centre-modal'),
+  modalTitle: document.getElementById('modal-title'),
+  modalSubtitle: document.getElementById('modal-subtitle'),
+  modalBody: document.getElementById('modal-body'),
+  modalClose: document.getElementById('modal-close')
+};
+
+const mapCtrl = createMapController('map');
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  if (!dom.themeToggle) return;
+  const isDark = state.theme === 'dark';
+  dom.themeToggle.textContent = t(state.lang, isDark ? 'themeLightLabel' : 'themeDarkLabel');
+  dom.themeToggle.setAttribute('aria-label', t(state.lang, isDark ? 'themeLightAria' : 'themeDarkAria'));
+}
+
+function updateHealthBadge(ok) {
+  if (!dom.health) return;
+  dom.health.classList.toggle('is-error', !ok);
+  dom.health.textContent = ok
+    ? t(state.lang, 'healthActive', { mode: state.mode })
+    : t(state.lang, 'healthUnavailable');
+}
+
+function syncTerritorySelects() {
+  if (!state.catalog) return;
+  const selectedComarca = dom.comarca.value;
+  populateSelect(
+    dom.comarca,
+    state.catalog.comarques.map((c) => ({ value: c.codi, label: `${c.nom} (${c.centres})` })),
+    selectedComarca,
+    t(state.lang, 'allComarques')
+  );
+
+  const municipis = selectedComarca
+    ? state.catalog.municipis.filter((m) => m.codiComarca === selectedComarca)
+    : state.catalog.municipis;
+  populateSelect(
+    dom.municipi,
+    municipis.map((m) => ({ value: m.codi, label: `${m.nom} (${m.centres})` })),
+    dom.municipi.value,
+    t(state.lang, 'allMunicipis')
+  );
+
+  const districtes = state.catalog.districtesByMunicipi[dom.municipi.value] || [];
+  dom.districte.disabled = districtes.length === 0;
+  populateSelect(
+    dom.districte,
+    districtes.map((d) => ({ value: d.codi, label: `${d.nom} (${d.centres})` })),
+    dom.districte.value,
+    t(state.lang, 'allDistrictes')
+  );
+}
+
+function buildQueryParams(includePagination) {
+  const params = new URLSearchParams();
+  for (const [key, input] of [
+    ['comarca', dom.comarca],
+    ['municipi', dom.municipi],
+    ['districte', dom.districte],
+    ['etapa', dom.etapa],
+    ['naturalesa', dom.naturalesa],
+    ['demanda', dom.demanda],
+    ['q', dom.q]
+  ]) {
+    const val = input.value.trim();
+    if (val) params.set(key, val);
+  }
+  if (includePagination) {
+    params.set('limit', String(PAGE_SIZE));
+    params.set('offset', String(state.offset));
+  }
+  return params;
+}
+
+function renderResults() {
+  renderRadiografia(dom.kpis, state.lastRadiografia, state.lang);
+  renderCentresList(dom.list, state.lastItems, state.lang, {
+    onFocusMap: (codi) => mapCtrl.focusCentre(codi),
+    onOpenDetail: (codi, trigger) => void openCentreModal(codi, trigger)
+  });
+
+  const { mapped } = mapCtrl.renderMarkers(state.lastItems, state.lang, (codi, trigger) => {
+    void openCentreModal(codi, trigger);
+  });
+
+  const offlineSuffix = state.mode === 'fixtures' ? t(state.lang, 'mapOfflineNote') : '';
+  dom.mapStatus.textContent = `${t(state.lang, 'mapMarkersCount', {
+    mapped,
+    total: state.lastItems.length
+  })}${offlineSuffix}`;
+  dom.resultsCount.textContent = t(state.lang, 'resultsCount', { total: state.total });
+
+  const from = state.total === 0 ? 0 : state.offset + 1;
+  const to = Math.min(state.total, state.offset + state.lastItems.length);
+  dom.pageInfo.textContent = t(state.lang, 'pageInfo', { from, to, total: state.total });
+  dom.pagePrev.disabled = state.offset <= 0;
+  dom.pageNext.disabled = state.offset + PAGE_SIZE >= state.total;
+}
+
+async function refreshData() {
+  const listParams = buildQueryParams(true);
+  const radioParams = buildQueryParams(false);
+  dom.resultsCount.textContent = t(state.lang, 'loading');
+
+  try {
+    const [listRes, radioRes] = await Promise.all([
+      fetch(`/api/centres?${listParams.toString()}`),
+      fetch(`/api/radiografia?${radioParams.toString()}`)
+    ]);
+    if (!listRes.ok || !radioRes.ok) throw new Error('API request failed');
+    const listData = await listRes.json();
+    const radioData = await radioRes.json();
+    state.total = listData.total;
+    state.lastItems = listData.items;
+    state.lastRadiografia = radioData.radiografia;
+    renderResults();
+  } catch {
+    state.total = 0;
+    state.lastItems = [];
+    state.lastRadiografia = null;
+    dom.resultsCount.textContent = t(state.lang, 'errorLoad');
+    renderCentresList(dom.list, [], state.lang, { onFocusMap: () => {}, onOpenDetail: () => {} });
+  }
+}
+
+async function openCentreModal(codiCentre, triggerEl) {
+  state.lastTrigger = triggerEl || document.activeElement;
+  dom.modal.hidden = false;
+  dom.modalTitle.textContent = codiCentre;
+  dom.modalSubtitle.textContent = '';
+  dom.modalBody.textContent = t(state.lang, 'modalLoading');
+  dom.modalClose.focus();
+
+  try {
+    const res = await fetch(`/api/centres/${encodeURIComponent(codiCentre)}`);
+    if (res.status === 404) {
+      dom.modalBody.textContent = t(state.lang, 'modalNotFound');
+      return;
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    state.activeDetail = data.item;
+    dom.modalTitle.textContent = data.item.centre.denominacioCompleta;
+    dom.modalSubtitle.textContent = [data.item.centre.codiCentre, data.item.centre.nomMunicipi]
+      .filter(Boolean)
+      .join(' · ');
+    renderCentreDetailBody(dom.modalBody, data.item, state.lang);
+  } catch {
+    dom.modalBody.textContent = t(state.lang, 'errorLoad');
+  }
+}
+
+function closeCentreModal() {
+  if (dom.modal.hidden) return;
+  dom.modal.hidden = true;
+  state.activeDetail = null;
+  if (state.lastTrigger && typeof state.lastTrigger.focus === 'function') {
+    state.lastTrigger.focus();
+  }
+}
+
+function bindEvents() {
+  dom.langToggle.addEventListener('click', () => {
+    state.lang = state.lang === 'ca' ? 'es' : 'ca';
+    writeStorage('radar-escola-lang', state.lang);
+    applyStaticTranslations(state.lang);
+    applyTheme();
+    updateHealthBadge(true);
+    syncTerritorySelects();
+    renderResults();
+    if (!dom.modal.hidden && state.activeDetail) {
+      renderCentreDetailBody(dom.modalBody, state.activeDetail, state.lang);
+    }
+  });
+
+  dom.themeToggle.addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    writeStorage('radar-escola-theme', state.theme);
+    applyTheme();
+  });
+
+  dom.comarca.addEventListener('change', () => {
+    dom.municipi.value = '';
+    dom.districte.value = '';
+    syncTerritorySelects();
+    state.offset = 0;
+    void refreshData();
+  });
+
+  dom.municipi.addEventListener('change', () => {
+    dom.districte.value = '';
+    syncTerritorySelects();
+    state.offset = 0;
+    void refreshData();
+  });
+
+  for (const control of [dom.districte, dom.etapa, dom.naturalesa, dom.demanda]) {
+    control.addEventListener('change', () => {
+      state.offset = 0;
+      void refreshData();
+    });
+  }
+
+  dom.q.addEventListener('input', () => {
+    if (state.searchTimer) clearTimeout(state.searchTimer);
+    state.searchTimer = setTimeout(() => {
+      state.offset = 0;
+      void refreshData();
+    }, 200);
+  });
+
+  dom.form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    state.offset = 0;
+    void refreshData();
+  });
+
+  dom.reset.addEventListener('click', () => {
+    dom.form.reset();
+    syncTerritorySelects();
+    state.offset = 0;
+    void refreshData();
+  });
+
+  dom.pagePrev.addEventListener('click', () => {
+    state.offset = Math.max(0, state.offset - PAGE_SIZE);
+    void refreshData();
+  });
+
+  dom.pageNext.addEventListener('click', () => {
+    if (state.offset + PAGE_SIZE < state.total) {
+      state.offset += PAGE_SIZE;
+      void refreshData();
+    }
+  });
+
+  dom.modalClose.addEventListener('click', closeCentreModal);
+  dom.modal.addEventListener('click', (event) => {
+    if (event.target === dom.modal) closeCentreModal();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeCentreModal();
+  });
+}
+
+async function bootstrap() {
+  applyStaticTranslations(state.lang);
+  applyTheme();
+  bindEvents();
+
+  try {
+    const healthRes = await fetch('/api/health');
+    if (!healthRes.ok) throw new Error(`HTTP ${healthRes.status}`);
+    const healthData = await healthRes.json();
+    state.mode = healthData.mode || 'live';
+    updateHealthBadge(true);
+    mapCtrl.setLiveTiles(state.mode === 'live');
+  } catch {
+    updateHealthBadge(false);
+    mapCtrl.setLiveTiles(false);
+  }
+
+  try {
+    const locRes = await fetch('/api/locations');
+    if (locRes.ok) {
+      const locData = await locRes.json();
+      state.catalog = locData.catalog;
+      syncTerritorySelects();
+    }
+  } catch {
+    // Territory dropdowns stay empty if directory fails to load.
+  }
+
+  await refreshData();
+  mapCtrl.invalidateSize();
+}
+
+void bootstrap();

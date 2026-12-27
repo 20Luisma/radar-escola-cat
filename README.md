@@ -8,13 +8,13 @@
 
 Aplicación web pública, open-source y gratuita (**0 cuentas obligatorias, 0 claves de API de pago**) para unificar en un solo mapa los **datos oficiales del curso `2026/2027` de centros educativos, preinscripción escolar (`I3`–`ESO`) y oferta/asignación de Bachillerato y FP en Catalunya**, cruzando fuentes abiertas de **Transparència Catalunya / Departament d'Educació** (CC BY 4.0).
 
-> **Estado actual:** dominio puro `2026/2027`, caché JSON atómica, cliente Socrata resiliente, API REST de solo lectura (`/api/locations`, `/api/centres`, `/api/centres/:codi`, `/api/radiografia`) y servidor MCP remoto Streamable HTTP (`POST /mcp` + `server.json`) completados con ITV 7/7 + CI en verde. Próximo hito: mapa Leaflet local e interfaz bilingüe CA/ES.
+> **Estado actual:** MVP completo en local — dominio puro `2026/2027`, caché JSON atómica, cliente Socrata resiliente, API REST de solo lectura, servidor MCP remoto (`POST /mcp` + `server.json`) e interfaz web bilingüe **CA / ES** con **mapa Leaflet autohospedado**, filtros, radiografía territorial, ficha modal y tema claro/oscuro **WCAG 2.1 AA**.
 
 ## Arquitectura
 
 ```mermaid
 flowchart LR
-  WEB["Web UI (Leaflet local · CA/ES · WCAG AA)"]
+  WEB["Web UI (Leaflet /vendor/leaflet · CA/ES · WCAG AA)"]
   AI["Agentes IA (Streamable HTTP MCP · /mcp)"]
   INT["Interfaces (node:http · apiRouter · mcpHandler · queryParser · CSP)"]
   APP["Aplicación (RadarService · orquestación por codi_centre)"]
@@ -29,6 +29,14 @@ flowchart LR
   APP --> INF
   INF --> SRC
 ```
+
+## Capacidades principales de la interfaz web (`2026/2027`)
+
+- **Mapa interactivo Leaflet servido en local** (`/vendor/leaflet/*` con lista blanca anti-traversal y CSP estricta sin `unsafe-inline`).
+- **Termómetro descriptivo de presión en 1.ª opción** (alta ≥ 90 %, moderada 60–89 %, baja < 60 %, sin oferta inicial) con **cero rankings de centros** y ordenación alfabética A–Z.
+- **Filtros en cascada** por comarca, municipio, distrito, etapa (`I3`–`ESO`, `Batxillerat`, `FP`), titularidad (`Públic` / `Privat`), nivel de presión y búsqueda de texto libre.
+- **Radiografía agregada y ficha detallada modal** (`max-height: 90vh`, cierre con `Escape`, restauración de foco).
+- **Bilingüe CA / ES y tema claro / oscuro** persistidos en `localStorage` bajo cumplimiento **WCAG 2.1 AA**.
 
 ## Endpoints REST y servidor MCP remoto (`2026/2027`, solo lectura)
 

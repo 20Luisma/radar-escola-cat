@@ -9,11 +9,13 @@
       name="description"
       content="Visor independent i open-source de centres educatius, preinscripció escolar (I3-ESO) i FP a Catalunya amb dades oficials del curs 2026/2027 (CC BY 4.0)."
     />
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
     <link rel="stylesheet" href="/css/tokens.css" />
     <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/css/components.css" />
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Salta al contingut principal</a>
+    <a class="skip-link" href="#main-content" data-i18n="skipLink">Salta al contingut principal</a>
 
     <header class="topbar" role="banner">
       <div class="topbar-inner">
@@ -21,51 +23,180 @@
           <span class="brand-badge notranslate" translate="no" aria-hidden="true">EDU</span>
           <div>
             <h1 class="notranslate" translate="no">Radar Escola CAT</h1>
-            <p class="subtitle">
-              Centres educatius, preinscripció escolar (I3–ESO) i FP a Catalunya · Curs 2026/2027
+            <p class="subtitle" data-i18n="subtitle">
+              Centres educatius, preinscripció (I3–ESO), Batxillerat i FP · Curs 2026/2027
             </p>
           </div>
         </div>
-        <span id="health-status" class="status-pill notranslate" translate="no" aria-live="polite">
-          Verificant servei...
-        </span>
+        <div class="topbar-actions">
+          <span id="health-status" class="status-pill notranslate" translate="no" aria-live="polite">
+            Verificant servei...
+          </span>
+          <button
+            id="lang-toggle"
+            class="btn btn-pill"
+            type="button"
+            aria-label="Canvia idioma a castellà"
+          >
+            ES
+          </button>
+          <button
+            id="theme-toggle"
+            class="btn btn-pill"
+            type="button"
+            aria-label="Activa el tema fosc"
+          >
+            Fosc
+          </button>
+        </div>
       </div>
     </header>
 
     <main id="main-content" class="container">
-      <section class="card" aria-labelledby="seed-heading">
-        <h2 id="seed-heading">Llavor base preparada per al MVP (Portes Obertes 2027)</h2>
-        <p>
-          Aquest visor unifica en un sol lloc tres conjunts de dades obertes oficials del curs
-          2026/2027 de la Generalitat de Catalunya (CC BY 4.0), sense rànquings de centres, sense
-          registre i amb servidor MCP planificat.
-        </p>
-
-        <div class="dataset-grid">
-          <article class="dataset-item">
-            <strong>Directori de centres (2026/2027)</strong>
-            <a href="https://analisi.transparenciacatalunya.cat/d/kvmv-ahh4" target="_blank" rel="noopener noreferrer">
-              kvmv-ahh4 · Transparència Catalunya
-            </a>
-          </article>
-          <article class="dataset-item">
-            <strong>Preinscripció I3–ESO (2026/2027)</strong>
-            <a href="https://analisi.transparenciacatalunya.cat/d/99md-r3rq" target="_blank" rel="noopener noreferrer">
-              99md-r3rq · Transparència Catalunya
-            </a>
-          </article>
-          <article class="dataset-item">
-            <strong>Preinscripció Batxillerat i FP (2026/2027)</strong>
-            <a href="https://analisi.transparenciacatalunya.cat/d/wjaf-jxmt" target="_blank" rel="noopener noreferrer">
-              wjaf-jxmt · Transparència Catalunya
-            </a>
-          </article>
+      <section class="card" aria-labelledby="filters-heading">
+        <div class="filters-header">
+          <h2 id="filters-heading" data-i18n="filtersHeading">Filtra centres i oferta 2026/2027</h2>
+          <button id="filters-reset" class="btn" type="button" data-i18n="resetFilters">
+            Neteja filtres
+          </button>
         </div>
+
+        <form id="filters-form" class="filters-grid" autocomplete="off">
+          <div class="field">
+            <label for="filter-comarca" data-i18n="labelComarca">Comarca</label>
+            <select id="filter-comarca" name="comarca">
+              <option value="">Totes les comarques</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filter-municipi" data-i18n="labelMunicipi">Municipi</label>
+            <select id="filter-municipi" name="municipi">
+              <option value="">Tots els municipis</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filter-districte" data-i18n="labelDistricte">Districte</label>
+            <select id="filter-districte" name="districte" disabled>
+              <option value="">Tots els districtes</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filter-etapa" data-i18n="labelEtapa">Etapa</label>
+            <select id="filter-etapa" name="etapa">
+              <option value="">Totes les etapes</option>
+              <option value="i3">I3 (Infantil 1r)</option>
+              <option value="infantil">Infantil 2n cicle</option>
+              <option value="primaria">Primària</option>
+              <option value="eso">ESO</option>
+              <option value="batxillerat">Batxillerat</option>
+              <option value="cfpm">FP Grau Mitjà (CFPM)</option>
+              <option value="cfps">FP Grau Superior (CFPS)</option>
+              <option value="cfpb">FP Grau Bàsic (CFPB)</option>
+              <option value="pfi">PFI</option>
+              <option value="arts">Arts plàstiques i disseny</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filter-naturalesa" data-i18n="labelNaturalesa">Titularitat</label>
+            <select id="filter-naturalesa" name="naturalesa">
+              <option value="">Totes</option>
+              <option value="public">Públic</option>
+              <option value="privat">Privat / concertat</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filter-demanda" data-i18n="labelDemanda">Pressió 1a opció</label>
+            <select id="filter-demanda" name="demanda">
+              <option value="">Tots els nivells</option>
+              <option value="alta">Alta (≥ 90%)</option>
+              <option value="moderada">Moderada (60–89%)</option>
+              <option value="baixa">Baixa (&lt; 60%)</option>
+              <option value="sense_oferta">Sense oferta inicial</option>
+            </select>
+          </div>
+
+          <div class="field field-search">
+            <label for="filter-q" data-i18n="labelSearch">Cerca per nom, codi, adreça o estudi</label>
+            <input
+              id="filter-q"
+              name="q"
+              type="search"
+              maxlength="120"
+              placeholder="Ex. Sagrat Cor, 08005771, administració sanitària"
+            />
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="kpi-heading">
+        <h2 id="kpi-heading" class="sr-only" data-i18n="kpiHeading">Radiografia del territori</h2>
+        <div id="radiografia-kpis" class="kpi-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="workspace" aria-label="Mapa i llista de centres">
+        <article class="card" aria-labelledby="map-heading">
+          <div class="panel-header">
+            <h2 id="map-heading" data-i18n="mapHeading">Mapa de centres (2026/2027)</h2>
+            <span id="map-status" class="panel-meta" aria-live="polite"></span>
+          </div>
+          <div id="map" class="map-canvas" role="region" aria-label="Mapa interactiu de centres educatius"></div>
+          <div id="map-legend" class="map-legend">
+            <span class="legend-item">
+              <span class="dot dot-alta" aria-hidden="true"></span>
+              <span data-i18n="legendAlta">Alta (≥ 90% 1a opció)</span>
+            </span>
+            <span class="legend-item">
+              <span class="dot dot-moderada" aria-hidden="true"></span>
+              <span data-i18n="legendModerada">Moderada (60–89%)</span>
+            </span>
+            <span class="legend-item">
+              <span class="dot dot-baixa" aria-hidden="true"></span>
+              <span data-i18n="legendBaixa">Baixa (&lt; 60%)</span>
+            </span>
+            <span class="legend-item">
+              <span class="dot dot-sense_oferta" aria-hidden="true"></span>
+              <span data-i18n="legendSense">Sense oferta inicial</span>
+            </span>
+          </div>
+        </article>
+
+        <article class="card" aria-labelledby="results-heading">
+          <div class="panel-header">
+            <h2 id="results-heading" data-i18n="resultsHeading">Centres (ordre alfabètic A–Z)</h2>
+            <span id="results-count" class="panel-meta" aria-live="polite"></span>
+          </div>
+          <div id="centres-list" class="centres-list"></div>
+          <nav id="pagination-bar" class="pagination-bar" aria-label="Paginació de centres">
+            <button id="page-prev" class="btn" type="button" data-i18n="prevPage">Anterior</button>
+            <span id="page-info"></span>
+            <button id="page-next" class="btn" type="button" data-i18n="nextPage">Següent</button>
+          </nav>
+        </article>
       </section>
     </main>
 
+    <div id="centre-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <h2 id="modal-title"></h2>
+            <p id="modal-subtitle" class="modal-subtitle"></p>
+          </div>
+          <button id="modal-close" class="btn btn-pill" type="button" aria-label="Tanca la fitxa">
+            Tanca
+          </button>
+        </div>
+        <div id="modal-body"></div>
+      </div>
+    </div>
+
     <footer class="site-footer">
-      <p>
+      <p data-i18n="footerLegal">
         Avís legal: Radar Escola CAT és un visor independent i open-source (CREAWEBES · llicència MIT).
         No elabora rànquings de centres ni substitueix els canals oficials del Departament d’Educació.
         Les dades es mostren tal qual les publica la Generalitat de Catalunya (CC BY 4.0);
@@ -74,10 +205,13 @@
       <p>
         <a href="/llms.txt">llms.txt</a>
         ·
+        <a href="/api/locations">API REST</a>
+        ·
         <a href="https://github.com/20Luisma/radar-escola-cat" target="_blank" rel="noopener noreferrer">GitHub (MIT)</a>
       </p>
     </footer>
 
+    <script src="/vendor/leaflet/leaflet.js"></script>
     <script type="module" src="/js/app.js"></script>
   </body>
 </html>
