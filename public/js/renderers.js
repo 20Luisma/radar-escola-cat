@@ -1,3 +1,4 @@
+import { buildFreeSeatsBreakdown, formatCourseLabel } from './courseLabels.js';
 import { demandLabel, stageLabel, t } from './i18n.js';
 
 function formatNum(value, lang) {
@@ -177,6 +178,19 @@ export function renderCentresList(container, items, lang, handlers) {
     metrics.appendChild(el('span', null, `${t(lang, 'freeSeatsLabel')}: ${formatNum(summary.placesVacantsEstimades, lang)}`));
     card.appendChild(metrics);
 
+    if (Array.isArray(item.assignacions) && item.assignacions.length > 1) {
+      const breakdown = buildFreeSeatsBreakdown(item.assignacions, lang);
+      if (breakdown.length > 0) {
+        const visible = breakdown.slice(0, 6).map((b) => `${b.label}: ${formatNum(b.free, lang)}`);
+        if (breakdown.length > 6) {
+          visible.push(t(lang, 'freeBreakdownMore', { n: breakdown.length - 6 }));
+        }
+        card.appendChild(
+          el('p', 'centre-breakdown', `${t(lang, 'freeBreakdownLabel')} ${visible.join(' · ')}`)
+        );
+      }
+    }
+
     const actions = el('div', 'centre-actions');
     const detailBtn = el('button', 'btn btn-primary', t(lang, 'viewDetailBtn'));
     detailBtn.type = 'button';
@@ -275,7 +289,7 @@ export function renderCentreDetailBody(container, item, lang) {
   const table = el('table', 'assign-table');
   const thead = document.createElement('thead');
   const headerRow = document.createElement('tr');
-  for (const key of ['colEtapa', 'colEnsenyament', 'colNivell', 'colGrups', 'colOferta', 'colAssign', 'col1a', 'col2a']) {
+  for (const key of ['colEtapa', 'colEnsenyament', 'colNivell', 'colGrups', 'colOferta', 'colAssign', 'colLliures', 'col1a', 'col2a']) {
     headerRow.appendChild(el('th', null, t(lang, key)));
   }
   thead.appendChild(headerRow);
@@ -284,12 +298,14 @@ export function renderCentreDetailBody(container, item, lang) {
   const tbody = document.createElement('tbody');
   for (const rec of assignacions) {
     const tr = document.createElement('tr');
+    const free = Math.max(0, rec.placesOfertades - rec.assignacionsTotal);
     tr.appendChild(el('td', null, stageLabel(lang, rec.etapa)));
     tr.appendChild(el('td', null, rec.nomEnsenyament));
-    tr.appendChild(el('td', null, [rec.nivell, rec.torn].filter(Boolean).join(' · ') || '—'));
+    tr.appendChild(el('td', null, formatCourseLabel(rec, lang)));
     tr.appendChild(el('td', null, rec.grups));
     tr.appendChild(el('td', null, rec.placesOfertades));
     tr.appendChild(el('td', null, rec.assignacionsTotal));
+    tr.appendChild(el('td', free > 0 ? 'assign-free-cell is-free-positive' : 'assign-free-cell is-free-zero', free));
     tr.appendChild(el('td', null, rec.assignacions1aOpcio));
     tr.appendChild(el('td', null, rec.assignacions2aVolta));
     tbody.appendChild(tr);

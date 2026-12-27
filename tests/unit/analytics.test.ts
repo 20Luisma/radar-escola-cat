@@ -124,6 +124,80 @@ describe('analytics', () => {
     });
     expect(onlyWithOffer).toHaveLength(7);
     expect(onlyWithOffer.some((entry) => entry.centre.codiCentre === '08031976')).toBe(false);
+
+    const eugeni = joinCentresWithAssignacions(centres, assignacions).find(
+      (entry) => entry.centre.codiCentre === '08001443'
+    );
+    expect(eugeni?.summary.placesVacantsEstimades).toBe(2);
+    expect(eugeni?.assignacions.map((record) => record.etapa)).toEqual(['eso', 'cfps']);
+
+    const shuffledRows = [
+      {
+        curs: '2026-2027',
+        codi_centre: '08000013',
+        nom_ensenyament: 'Educació primària',
+        nivell: '5',
+        places_ofertades_a_la: '0',
+        assignacions: '0'
+      },
+      {
+        curs: '2026-2027',
+        codi_centre: '08000013',
+        nom_ensenyament: 'Educació infantil: Parvulari',
+        nivell: '3',
+        places_ofertades_a_la: '2',
+        assignacions: '0'
+      },
+      {
+        curs: '2026-2027',
+        codi_centre: '08000013',
+        nom_ensenyament: 'Educació primària',
+        nivell: '1',
+        places_ofertades_a_la: '3',
+        assignacions: '0'
+      },
+      {
+        curs: '2026-2027',
+        codi_centre: '08000013',
+        nom_ensenyament: 'Educació primària',
+        nivell: '3',
+        places_ofertades_a_la: '1',
+        assignacions: '0'
+      },
+      {
+        curs: '2026-2027',
+        codi_centre: '08000013',
+        nom_ensenyament: 'Educació infantil: Parvulari',
+        nivell: '1',
+        places_ofertades_a_la: '20',
+        assignacions: '11'
+      }
+    ]
+      .map((row) => normalizeObligatoriaRow(row))
+      .filter((r) => r !== null);
+    const [sortedCentre] = joinCentresWithAssignacions(
+      centres.filter((c) => c.codiCentre === '08000013'),
+      shuffledRows
+    );
+    expect(sortedCentre?.assignacions.map((r) => `${r.etapa}:${r.nivell}`)).toEqual([
+      'i3:1',
+      'infantil:3',
+      'primaria:1',
+      'primaria:3',
+      'primaria:5'
+    ]);
+
+    const pri3 = filterCentresWithDemand(
+      joinCentresWithAssignacions(centres, assignacions, 'primaria', '3'),
+      { etapa: 'primaria', nivell: '3', onlyWithOffer: true }
+    );
+    expect(pri3.map((entry) => entry.centre.codiCentre)).toEqual(['08000013']);
+
+    const pri5 = filterCentresWithDemand(
+      joinCentresWithAssignacions(centres, assignacions, 'primaria', '5'),
+      { etapa: 'primaria', nivell: '5', onlyWithOffer: true }
+    );
+    expect(pri5).toEqual([]);
   });
 
   it('builds sorted location catalog and aggregated territory radiografia', () => {

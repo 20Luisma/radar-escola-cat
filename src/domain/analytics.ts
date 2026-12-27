@@ -1,4 +1,10 @@
 import {
+  compareAssignacions,
+  matchesPreinscripcioStage,
+  matchesSearchQuery,
+  normalizeSearchText
+} from './searchAndOrder.js';
+import {
   CURRENT_COURSE,
   type AssignacioRecord,
   type BoundingBox,
@@ -17,29 +23,7 @@ import {
   type TerritoryRadiografia
 } from './types.js';
 
-const STAGE_EQUIVALENTS: Readonly<Record<string, readonly PreinscripcioEtapa[]>> = {
-  infantil: ['i3', 'infantil'],
-  einf2c: ['i3', 'infantil'],
-  epri: ['primaria'],
-  batx: ['batxillerat']
-};
-
-/** Lowercases, trims, and strips diacritics for consistent search and matching. */
-export function normalizeSearchText(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
-}
-
-function foldSearchTokens(value: string): string {
-  return normalizeSearchText(value)
-    .replace(/[·.'’,-]/g, ' ')
-    .replace(/([a-z])\1+/g, '$1')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+export { normalizeSearchText } from './searchAndOrder.js';
 
 function roundOneDecimal(value: number): number {
   return Math.round(value * 10) / 10;
@@ -66,6 +50,7 @@ export function summarizeAssignacions(records: readonly AssignacioRecord[]): Ofe
   let assignacions1aOpcio = 0;
   let assignacionsAltresOpcions = 0;
   let assignacions2aVolta = 0;
+  let placesVacantsEstimades = 0;
 
   for (const record of records) {
     grupsTotal += record.grups;
@@ -75,6 +60,7 @@ export function summarizeAssignacions(records: readonly AssignacioRecord[]): Ofe
     assignacions1aOpcio += record.assignacions1aOpcio;
     assignacionsAltresOpcions += record.assignacionsAltresOpcions;
     assignacions2aVolta += record.assignacions2aVolta;
+    placesVacantsEstimades += Math.max(0, record.placesOfertades - record.assignacionsTotal);
   }
 
   const ratio1aOpcioPct =
@@ -90,21 +76,12 @@ export function summarizeAssignacions(records: readonly AssignacioRecord[]): Ofe
     assignacions1aOpcio,
     assignacionsAltresOpcions,
     assignacions2aVolta,
-    placesVacantsEstimades: Math.max(0, placesOfertades - assignacionsTotal),
+    placesVacantsEstimades,
     ratio1aOpcioPct,
     ocupacioTotalPct,
     demandaNivell: computeDemandaNivell(placesOfertades, assignacions1aOpcio),
     registres: records.length
   };
-}
-
-function matchesPreinscripcioStage(
-  recordStage: PreinscripcioEtapa,
-  filterStage: PreinscripcioEtapa | EtapaCode
-): boolean {
-  const equivalents = STAGE_EQUIVALENTS[filterStage];
-  if (equivalents) return equivalents.includes(recordStage);
-  return recordStage === filterStage;
 }
 
 /** Joins directory centers with their assignment records by `codiCentre`. */
@@ -127,11 +104,13 @@ export function joinCentresWithAssignacions(
   const normalizedNivell = nivellFilter?.trim();
   return centres.map((centre) => {
     const records = grouped.get(centre.codiCentre) ?? [];
-    const scopedRecords = records.filter((record) => {
-      const stageOk = !stageFilter || matchesPreinscripcioStage(record.etapa, stageFilter);
-      const nivellOk = !normalizedNivell || record.nivell === normalizedNivell;
-      return stageOk && nivellOk;
-    });
+    const scopedRecords = records
+      .filter((record) => {
+        const stageOk = !stageFilter || matchesPreinscripcioStage(record.etapa, stageFilter);
+        const nivellOk = !normalizedNivell || record.nivell === normalizedNivell;
+        return stageOk && nivellOk;
+      })
+      .sort(compareAssignacions);
     return {
       centre,
       assignacions: scopedRecords,
@@ -145,25 +124,6 @@ function matchesTerm(code: string | null, name: string | null, query: string): b
   if (code && normalizeSearchText(code) === target) return true;
   if (name && normalizeSearchText(name) === target) return true;
   return false;
-}
-
-function matchesSearchQuery(item: CentreWithDemand, query: string): boolean {
-  const tokens = foldSearchTokens(query).split(' ').filter(Boolean);
-  if (tokens.length === 0) return true;
-  const { centre, assignacions } = item;
-  const rawText = [
-    centre.denominacioCompleta,
-    centre.codiCentre,
-    centre.adreca,
-    centre.codiPostal,
-    centre.nomMunicipi,
-    centre.nomDistricte,
-    ...assignacions.map((record) => record.nomEnsenyament)
-  ]
-    .filter((field): field is string => field !== null)
-    .join(' ');
-  const haystack = `${foldSearchTokens(rawText)} ${foldSearchTokens(rawText.replace(/['’]/g, ''))}`;
-  return tokens.every((token) => haystack.includes(token));
 }
 
 function matchesBbox(centre: Centre, bbox: BoundingBox): boolean {
