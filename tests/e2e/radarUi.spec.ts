@@ -99,9 +99,13 @@ test.describe('Radar Escola CAT Interactive UI E2E', () => {
   test('toggles bilingual CA/ES copy and light/dark theme', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ca');
+    await expect(page.locator('#stage-chips')).toContainText('Primària (6–11 anys)');
+    await expect(page.locator('#stage-chips')).toContainText('1r ESO (12 anys)');
 
     await page.locator('#lang-toggle').click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(page.locator('#stage-chips')).toContainText('Primaria (6–11 años)');
+    await expect(page.locator('#stage-chips')).toContainText('1.º ESO (12 años)');
     await expect(page.locator('#filters-heading')).toContainText('Filtra centros y oferta 2026/2027');
     await expect(page.locator('#guide-card')).toContainText('Qué hace Radar Escola CAT');
     await expect(page.locator('.site-footer')).toContainText('no se responsabiliza');
