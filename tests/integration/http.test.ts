@@ -76,4 +76,26 @@ describe('HTTP bootstrap server', () => {
     const post = await fetch(`${baseUrl}/api/health`, { method: 'POST' });
     expect(post.status).toBe(405);
   });
+
+  it('serves only allow-listed local Leaflet assets with cache headers', async () => {
+    const baseUrl = await startServer();
+
+    const js = await fetch(`${baseUrl}/vendor/leaflet/leaflet.js`);
+    expect(js.status).toBe(200);
+    expect(js.headers.get('content-type')).toContain('application/javascript');
+    expect(js.headers.get('cache-control')).toContain('max-age=86400');
+
+    const css = await fetch(`${baseUrl}/vendor/leaflet/leaflet.css`);
+    expect(css.status).toBe(200);
+    expect(css.headers.get('content-type')).toContain('text/css');
+
+    const headCss = await fetch(`${baseUrl}/vendor/leaflet/leaflet.css`, { method: 'HEAD' });
+    expect(headCss.status).toBe(200);
+
+    const traversal = await fetch(`${baseUrl}/vendor/leaflet/..%2fpackage.json`);
+    expect(traversal.status).toBe(404);
+
+    const disallowed = await fetch(`${baseUrl}/vendor/leaflet/leaflet-src.js`);
+    expect(disallowed.status).toBe(404);
+  });
 });

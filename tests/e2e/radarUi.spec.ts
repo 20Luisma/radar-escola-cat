@@ -1,0 +1,80 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('Radar Escola CAT Interactive UI E2E', () => {
+  test('mounts local Leaflet map, radiografia KPIs, and alphabetical list without CSP errors', async ({
+    page
+  }) => {
+    const pageErrors: string[] = [];
+    const cspErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' && msg.text().toLowerCase().includes('content security policy')) {
+        cspErrors.push(msg.text());
+      }
+    });
+
+    await page.goto('/');
+    await expect(page.locator('#map.leaflet-container')).toBeVisible();
+    await expect(page.locator('#map.map-offline-grid')).toBeVisible();
+    await expect(page.locator('#centres-list .centre-card')).toHaveCount(8);
+    await expect(page.locator('#radiografia-kpis .kpi-card').first()).toContainText('8');
+    await expect(page.locator('#map-status')).toContainText('8 de 8');
+    await expect(page.locator('#map .leaflet-interactive')).toHaveCount(8);
+    expect(pageErrors).toEqual([]);
+    expect(cspErrors).toEqual([]);
+  });
+
+  test('filters by municipality, district enablement, stage, search, and resets cleanly', async ({
+    page
+  }) => {
+    await page.goto('/');
+    await expect(page.locator('#centres-list .centre-card')).toHaveCount(8);
+
+    await expect(page.locator('#filter-districte')).toBeDisabled();
+    await page.locator('#filter-municipi').selectOption('08019');
+    await expect(page.locator('#filter-districte')).toBeEnabled();
+    await expect(page.locator('#filter-districte option')).toContainText(['Eixample', 'Nou Barris']);
+
+    await page.locator('#filter-etapa').selectOption('i3');
+    await expect(page.locator('#centres-list .centre-card')).toHaveCount(2);
+    await expect(page.locator('#radiografia-kpis .kpi-card').first()).toContainText('2');
+    const titles = await page.locator('#centres-list .centre-card h3').allTextContents();
+    expect(titles).toEqual(['Amor de Dios', 'Sagrat Cor-Esclaves']);
+
+    await page.locator('#filters-reset').click();
+    await expect(page.locator('#centres-list .centre-card')).toHaveCount(8);
+    await expect(page.locator('#filter-districte')).toBeDisabled();
+
+    await page.locator('#filter-q').fill('administracio sanitaria');
+    await expect(page.locator('#centres-list .centre-card')).toHaveCount(1);
+    await expect(page.locator('#centres-list .centre-card h3')).toHaveText("Institut Eugeni d'Ors");
+  });
+
+  test('opens accessible center detail modal and closes via Escape', async ({ page }) => {
+    await page.goto('/');
+    const card = page.locator('#centres-list .centre-card', { hasText: "Institut Eugeni d'Ors" });
+    await card.getByRole('button', { name: 'Veure fitxa completa' }).click();
+
+    const modal = page.locator('#centre-modal');
+    await expect(modal).toBeVisible();
+    await expect(modal).toContainText('08001443');
+    await expect(modal).toContainText('Documentació i administració sanitària');
+
+    await page.keyboard.press('Escape');
+    await expect(modal).toBeHidden();
+  });
+
+  test('toggles bilingual CA/ES copy and light/dark theme', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ca');
+
+    await page.locator('#lang-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(page.locator('#filters-heading')).toContainText('Filtra centros y oferta 2026/2027');
+    await expect(page.locator('.site-footer')).toContainText('no se responsabiliza');
+
+    await page.locator('#theme-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('#theme-toggle')).toHaveText('Claro');
+  });
+});

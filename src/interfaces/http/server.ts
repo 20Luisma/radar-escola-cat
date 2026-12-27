@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import http, { type IncomingMessage, type ServerResponse } from 'node:http';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { RadarService } from '../../application/radarService.js';
 import { AtomicDiskCache } from '../../infrastructure/cache.js';
@@ -27,6 +28,17 @@ interface ResolvedHttpServerDeps {
 }
 
 const MAX_MCP_BODY_BYTES = 32_768;
+const requireFromModule = createRequire(import.meta.url);
+const LEAFLET_DIST_DIR = path.join(path.dirname(requireFromModule.resolve('leaflet/package.json')), 'dist');
+const ALLOWED_LEAFLET_FILES = new Set<string>([
+  'leaflet.css',
+  'leaflet.js',
+  'images/layers.png',
+  'images/layers-2x.png',
+  'images/marker-icon.png',
+  'images/marker-icon-2x.png',
+  'images/marker-shadow.png'
+]);
 
 const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -48,7 +60,7 @@ function applySecurityHeaders(res: ServerResponse): void {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; img-src 'self' data: https://*.tile.openstreetmap.org; style-src 'self'; script-src 'self'; connect-src 'self'"
+    "default-src 'self'; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; style-src 'self'; script-src 'self'; connect-src 'self'"
   );
 }
 
@@ -203,6 +215,32 @@ async function handleRequest(
       headOnly: method === 'HEAD',
       cacheControl: result.cacheControl
     });
+    return;
+  }
+
+  if (url.pathname.startsWith('/vendor/leaflet/')) {
+    let relPath: string;
+    try {
+      relPath = decodeURIComponent(url.pathname.slice('/vendor/leaflet/'.length));
+    } catch {
+      sendJson(res, 404, { error: 'not_found' });
+      return;
+    }
+    if (!ALLOWED_LEAFLET_FILES.has(relPath)) {
+      sendJson(res, 404, { error: 'not_found' });
+      return;
+    }
+    try {
+      const content = await readFile(path.join(LEAFLET_DIST_DIR, relPath));
+      const ext = path.extname(relPath).toLowerCase();
+      applySecurityHeaders(res);
+      res.statusCode = 200;
+      res.setHeader('Content-Type', MIME_TYPES[ext] ?? 'application/octet-stream');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.end(method === 'HEAD' ? undefined : content);
+    } catch {
+      sendJson(res, 404, { error: 'not_found' });
+    }
     return;
   }
 
