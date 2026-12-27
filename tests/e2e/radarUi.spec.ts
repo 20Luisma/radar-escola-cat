@@ -36,8 +36,27 @@ test.describe('Radar Escola CAT Interactive UI E2E', () => {
     await expect(page.locator('#centres-list .centre-card').first()).toContainText('Lliures');
     await expect(page.locator('#map-status')).toContainText('7 de 7');
     await expect(page.locator('#map .leaflet-interactive')).toHaveCount(7);
+    await expect(page.locator('#pagination-bar')).toBeHidden();
     expect(pageErrors).toEqual([]);
     expect(cspErrors).toEqual([]);
+  });
+
+  test('provides autocomplete suggestions and expands empty scoped searches across Catalunya', async ({
+    page
+  }) => {
+    await page.goto('/');
+    await page.locator('#filter-municipi').selectOption('08019');
+    await page.locator('#filter-q').fill('eugeni dors');
+
+    const expandBtn = page.locator('#empty-expand-btn');
+    await expect(expandBtn).toBeVisible();
+    await expect(page.locator('#search-suggestions')).toBeVisible();
+    await expect(page.locator('#search-suggestions')).toContainText("Institut Eugeni d'Ors");
+
+    await expandBtn.click();
+    await expect(page.locator('#filter-municipi')).toHaveValue('');
+    await expect(page.locator('#centres-list .centre-card')).toHaveCount(1);
+    await expect(page.locator('#centres-list .centre-card h3')).toHaveText("Institut Eugeni d'Ors");
   });
 
   test('filters by municipality, district enablement, stage, search, onlyWithOffer toggle, and resets cleanly', async ({

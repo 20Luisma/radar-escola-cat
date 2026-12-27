@@ -73,9 +73,75 @@
 .centres-list {
   display: grid;
   gap: 10px;
-  max-height: 480px;
+}
+
+@media (min-width: 960px) {
+  #map-card {
+    position: sticky;
+    top: 16px;
+    align-self: start;
+  }
+}
+
+.search-combobox {
+  position: relative;
+}
+
+.search-combobox input[type='search'] {
+  width: 100%;
+}
+
+.search-suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  max-height: 280px;
   overflow-y: auto;
-  padding-right: 4px;
+}
+
+.search-suggestion-btn {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: inherit;
+}
+
+.search-suggestion-btn:hover,
+.search-suggestion-btn.is-active {
+  background: var(--bg-surface-muted);
+}
+
+.search-suggestion-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.search-suggestion-meta {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.search-suggestion-hint {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent-primary);
 }
 
 .centre-card {
@@ -171,6 +237,13 @@
   color: var(--text-secondary);
   text-align: center;
   font-size: 0.88rem;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+.empty-state-action {
+  margin-top: 2px;
 }
 
 .pagination-bar {

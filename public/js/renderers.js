@@ -115,7 +115,16 @@ export function renderRadiografia(container, radiografia, lang) {
 export function renderCentresList(container, items, lang, handlers) {
   clearNode(container);
   if (items.length === 0) {
-    container.appendChild(el('div', 'empty-state', t(lang, 'emptyResults')));
+    const emptyBox = el('div', 'empty-state', null);
+    emptyBox.appendChild(el('p', null, t(lang, 'emptyResults')));
+    if (handlers.canExpandScope && typeof handlers.onExpandScope === 'function') {
+      const expandBtn = el('button', 'btn btn-primary empty-state-action', t(lang, 'emptyExpandBtn'));
+      expandBtn.id = 'empty-expand-btn';
+      expandBtn.type = 'button';
+      expandBtn.addEventListener('click', () => handlers.onExpandScope());
+      emptyBox.appendChild(expandBtn);
+    }
+    container.appendChild(emptyBox);
     return;
   }
 

@@ -33,6 +33,14 @@ export function normalizeSearchText(value: string): string {
     .trim();
 }
 
+function foldSearchTokens(value: string): string {
+  return normalizeSearchText(value)
+    .replace(/[·.'’,-]/g, ' ')
+    .replace(/([a-z])\1+/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function roundOneDecimal(value: number): number {
   return Math.round(value * 10) / 10;
 }
@@ -140,10 +148,10 @@ function matchesTerm(code: string | null, name: string | null, query: string): b
 }
 
 function matchesSearchQuery(item: CentreWithDemand, query: string): boolean {
-  const target = normalizeSearchText(query);
-  if (!target) return true;
+  const tokens = foldSearchTokens(query).split(' ').filter(Boolean);
+  if (tokens.length === 0) return true;
   const { centre, assignacions } = item;
-  const fields = [
+  const rawText = [
     centre.denominacioCompleta,
     centre.codiCentre,
     centre.adreca,
@@ -151,8 +159,11 @@ function matchesSearchQuery(item: CentreWithDemand, query: string): boolean {
     centre.nomMunicipi,
     centre.nomDistricte,
     ...assignacions.map((record) => record.nomEnsenyament)
-  ];
-  return fields.some((field) => field !== null && normalizeSearchText(field).includes(target));
+  ]
+    .filter((field): field is string => field !== null)
+    .join(' ');
+  const haystack = `${foldSearchTokens(rawText)} ${foldSearchTokens(rawText.replace(/['’]/g, ''))}`;
+  return tokens.every((token) => haystack.includes(token));
 }
 
 function matchesBbox(centre: Centre, bbox: BoundingBox): boolean {
