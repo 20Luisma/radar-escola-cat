@@ -34,6 +34,12 @@ test.describe('Radar Escola CAT Interactive UI E2E', () => {
     await expect(page.locator('#centres-list .centre-card').first()).toContainText('Places preinscripció');
     await expect(page.locator('#centres-list .centre-card').first()).toContainText('Assignades');
     await expect(page.locator('#centres-list .centre-card').first()).toContainText('Lliures');
+    const abreraCard = page.locator('#centres-list .centre-card', {
+      hasText: 'Escola Francesc Platón i Sartí'
+    });
+    await expect(abreraCard).toContainText('Lliures per curs:');
+    await expect(abreraCard).toContainText('I3: 3');
+    await expect(abreraCard).toContainText('3r PRI: 15');
     await expect(page.locator('#map-status')).toContainText('7 de 7');
     await expect(page.locator('#map .leaflet-interactive')).toHaveCount(7);
     await expect(page.locator('#pagination-bar')).toBeHidden();
@@ -98,6 +104,18 @@ test.describe('Radar Escola CAT Interactive UI E2E', () => {
     await expect(eso1Chip).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#filter-etapa')).toHaveValue('eso');
     await expect(page.locator('#radiografia-kpis')).not.toContainText('%%');
+
+    await page.locator('#filters-reset').click();
+    await expect(page.locator('#filter-nivell')).toBeDisabled();
+    await page.locator('#filter-etapa').selectOption('primaria');
+    await expect(page.locator('#filter-nivell')).toBeEnabled();
+    await page.locator('#filter-nivell').selectOption('3');
+    await expect(page.locator('#centres-list .centre-card')).toHaveCount(1);
+    await expect(page.locator('#centres-list .centre-card h3')).toHaveText(
+      'Escola Francesc Platón i Sartí'
+    );
+    await page.locator('#filter-nivell').selectOption('5');
+    await expect(page.locator('#centres-list .centre-card')).toHaveCount(0);
   });
 
   test('opens accessible center detail modal and closes via Escape', async ({ page }) => {
@@ -109,7 +127,14 @@ test.describe('Radar Escola CAT Interactive UI E2E', () => {
     await expect(modal).toBeVisible();
     await expect(modal).toContainText('08001443');
     await expect(modal).toContainText('Documentació i administració sanitària');
+    await expect(modal).toContainText('Lliures');
+    await expect(modal).toContainText('Vacants est.: 2');
+    await expect(modal).toContainText('1r ESO (12 anys)');
     await expect(modal).toContainText('2a volta');
+    const rowTexts = await modal.locator('tbody tr').allTextContents();
+    expect(rowTexts.length).toBeGreaterThanOrEqual(2);
+    expect(rowTexts[0]).toContain('1r ESO (12 anys)');
+    expect(rowTexts[1]).toContain('Documentació i administració sanitària');
 
     await page.keyboard.press('Escape');
     await expect(modal).toBeHidden();

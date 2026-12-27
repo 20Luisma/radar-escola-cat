@@ -346,10 +346,13 @@
 .assign-table th, .assign-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-subtle); text-align: left; }
 .assign-table th { background: var(--bg-surface-muted); color: var(--text-secondary); font-weight: 700; white-space: nowrap; }
 .assign-table tbody tr:last-child td { border-bottom: 0; }
+.centre-breakdown { margin: 0; font-size: 0.78rem; color: var(--text-secondary); line-height: 1.4; }
+.assign-free-cell { font-weight: 700; white-space: nowrap; }
+.assign-free-cell.is-free-positive { color: var(--status-low, #15803d); }
+.assign-free-cell.is-free-zero { color: var(--text-secondary); font-weight: 500; }
 
 @media (max-width: 960px) {
   .workspace { grid-template-columns: 1fr; }
   .field-search { grid-column: auto; }
   .map-canvas { min-height: 360px; }
-  .centres-list { max-height: 420px; }
 }

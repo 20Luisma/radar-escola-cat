@@ -1,3 +1,4 @@
+import { syncCourseSelect } from './courseLabels.js';
 import { applyStaticTranslations, t } from './i18n.js';
 import { createMapController } from './mapView.js';
 import {
@@ -50,6 +51,7 @@ const dom = {
   municipi: document.getElementById('filter-municipi'),
   districte: document.getElementById('filter-districte'),
   etapa: document.getElementById('filter-etapa'),
+  nivell: document.getElementById('filter-nivell'),
   naturalesa: document.getElementById('filter-naturalesa'),
   demanda: document.getElementById('filter-demanda'),
   q: document.getElementById('filter-q'),
@@ -145,6 +147,11 @@ function buildQueryParams(includePagination) {
   return params;
 }
 
+function syncNivellControl() {
+  if (!dom.nivell) return;
+  state.nivell = syncCourseSelect(dom.nivell, dom.etapa.value, state.nivell, state.lang, t(state.lang, 'allNivells'));
+}
+
 function clearScopeFilters() {
   dom.comarca.value = '';
   dom.municipi.value = '';
@@ -152,14 +159,13 @@ function clearScopeFilters() {
   dom.etapa.value = '';
   state.nivell = '';
   syncTerritorySelects();
+  syncNivellControl();
   syncStageChips();
 }
 
 function renderResults() {
   renderRadiografia(dom.kpis, state.lastRadiografia, state.lang);
-  const canExpandScope = Boolean(
-    dom.comarca.value || dom.municipi.value || dom.districte.value || dom.etapa.value
-  );
+  const canExpandScope = Boolean(dom.comarca.value || dom.municipi.value || dom.districte.value || dom.etapa.value || state.nivell);
   renderCentresList(dom.list, state.lastItems, state.lang, {
     onFocusMap: (codi) => mapCtrl.focusCentre(codi),
     onOpenDetail: (codi, trigger) => void openCentreModal(codi, trigger),
@@ -270,6 +276,7 @@ function bindEvents() {
     applyTheme();
     updateHealthBadge(true);
     syncTerritorySelects();
+    syncNivellControl();
     renderResults();
     if (!dom.modal.hidden && state.activeDetail) {
       renderCentreDetailBody(dom.modalBody, state.activeDetail, state.lang);
@@ -301,6 +308,7 @@ function bindEvents() {
     control.addEventListener('change', () => {
       if (control === dom.etapa) {
         state.nivell = '';
+        syncNivellControl();
         syncStageChips();
       }
       if (control === dom.demanda && dom.demanda.value === 'sense_oferta' && dom.onlyOffer) {
@@ -311,6 +319,9 @@ function bindEvents() {
     });
   }
 
+  if (dom.nivell) {
+    dom.nivell.addEventListener('change', () => { state.nivell = dom.nivell.value; syncStageChips(); state.offset = 0; void refreshData(); });
+  }
   if (dom.onlyOffer) {
     dom.onlyOffer.addEventListener('change', () => {
       state.offset = 0;
@@ -324,6 +335,7 @@ function bindEvents() {
       if (!btn) return;
       dom.etapa.value = btn.getAttribute('data-stage') || '';
       state.nivell = btn.getAttribute('data-nivell') || '';
+      syncNivellControl();
       syncStageChips();
       state.offset = 0;
       void refreshData();
@@ -348,6 +360,7 @@ function bindEvents() {
     dom.form.reset();
     state.nivell = '';
     syncTerritorySelects();
+    syncNivellControl();
     syncStageChips();
     state.offset = 0;
     void refreshData();
@@ -377,6 +390,7 @@ function bindEvents() {
 async function bootstrap() {
   applyStaticTranslations(state.lang);
   applyTheme();
+  syncNivellControl();
   syncStageChips();
   bindEvents();
   if (dom.suggestions) {
