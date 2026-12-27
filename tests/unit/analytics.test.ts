@@ -73,6 +73,36 @@ describe('analytics', () => {
     });
     expect(bySearch.map((entry) => entry.centre.codiCentre)).toEqual(['08001443']);
 
+    const byFoldedDoubleChar = filterCentresWithDemand(
+      joinCentresWithAssignacions(centres, assignacions),
+      { q: 'sagrat eixample' }
+    );
+    expect(byFoldedDoubleChar.map((entry) => entry.centre.codiCentre)).toEqual(['08005771']);
+
+    const byDoubleConsonant = filterCentresWithDemand(
+      joinCentresWithAssignacions(centres, assignacions),
+      { q: 'barceloness sagrat' }
+    );
+    expect(byDoubleConsonant.map((entry) => entry.centre.codiCentre)).toEqual([]);
+
+    const bySingleVsDouble = filterCentresWithDemand(
+      joinCentresWithAssignacions(centres, assignacions),
+      { q: 'amore dios nou baris' }
+    );
+    expect(bySingleVsDouble.map((entry) => entry.centre.codiCentre)).toEqual([]);
+
+    const byDoubleToSingle = filterCentresWithDemand(
+      joinCentresWithAssignacions(centres, assignacions),
+      { q: 'amor dios nou baris' }
+    );
+    expect(byDoubleToSingle.map((entry) => entry.centre.codiCentre)).toEqual(['08008531']);
+
+    const byApostropheMerged = filterCentresWithDemand(
+      joinCentresWithAssignacions(centres, assignacions),
+      { q: 'eugeni dors' }
+    );
+    expect(byApostropheMerged.map((entry) => entry.centre.codiCentre)).toEqual(['08001443']);
+
     const byBbox = filterCentresWithDemand(joinCentresWithAssignacions(centres, assignacions), {
       bbox: [2.1, 41.35, 2.2, 41.45]
     });

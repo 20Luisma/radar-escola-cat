@@ -135,13 +135,26 @@
 
           <div class="field field-search">
             <label for="filter-q" data-i18n="labelSearch">Cerca per nom, codi, adreça o estudi</label>
-            <input
-              id="filter-q"
-              name="q"
-              type="search"
-              maxlength="120"
-              placeholder="Ex. Sagrat Cor, 08005771, administració sanitària"
-            />
+            <div class="search-combobox">
+              <input
+                id="filter-q"
+                name="q"
+                type="search"
+                maxlength="120"
+                autocomplete="off"
+                aria-autocomplete="list"
+                aria-controls="search-suggestions"
+                aria-expanded="false"
+                placeholder="Ex. Sagrat Cor, 08005771, administració sanitària"
+              />
+              <ul
+                id="search-suggestions"
+                class="search-suggestions"
+                role="listbox"
+                aria-label="Suggeriments de centres i adreces"
+                hidden
+              ></ul>
+            </div>
           </div>
 
           <div class="filter-toggle">
@@ -159,7 +172,7 @@
       </section>
 
       <section class="workspace" aria-label="Mapa i llista de centres">
-        <article class="card" aria-labelledby="map-heading">
+        <article id="map-card" class="card" aria-labelledby="map-heading">
           <div class="panel-header">
             <h2 id="map-heading" data-i18n="mapHeading">Mapa de centres (2026/2027)</h2>
             <span id="map-status" class="panel-meta" aria-live="polite"></span>

@@ -6,8 +6,9 @@ import {
   renderCentresList,
   renderRadiografia
 } from './renderers.js';
+import { createSearchSuggest } from './searchSuggest.js';
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 10;
 
 function readStorage(key, fallback) {
   try {
@@ -62,6 +63,8 @@ const dom = {
   pagePrev: document.getElementById('page-prev'),
   pageNext: document.getElementById('page-next'),
   pageInfo: document.getElementById('page-info'),
+  paginationBar: document.getElementById('pagination-bar'),
+  suggestions: document.getElementById('search-suggestions'),
   modal: document.getElementById('centre-modal'),
   modalTitle: document.getElementById('modal-title'),
   modalSubtitle: document.getElementById('modal-subtitle'),
@@ -142,11 +145,30 @@ function buildQueryParams(includePagination) {
   return params;
 }
 
+function clearScopeFilters() {
+  dom.comarca.value = '';
+  dom.municipi.value = '';
+  dom.districte.value = '';
+  dom.etapa.value = '';
+  state.nivell = '';
+  syncTerritorySelects();
+  syncStageChips();
+}
+
 function renderResults() {
   renderRadiografia(dom.kpis, state.lastRadiografia, state.lang);
+  const canExpandScope = Boolean(
+    dom.comarca.value || dom.municipi.value || dom.districte.value || dom.etapa.value
+  );
   renderCentresList(dom.list, state.lastItems, state.lang, {
     onFocusMap: (codi) => mapCtrl.focusCentre(codi),
-    onOpenDetail: (codi, trigger) => void openCentreModal(codi, trigger)
+    onOpenDetail: (codi, trigger) => void openCentreModal(codi, trigger),
+    canExpandScope,
+    onExpandScope: () => {
+      clearScopeFilters();
+      state.offset = 0;
+      void refreshData();
+    }
   });
 
   const { mapped } = mapCtrl.renderMarkers(state.lastItems, state.lang, (codi, trigger) => {
@@ -165,6 +187,7 @@ function renderResults() {
   dom.pageInfo.textContent = t(state.lang, 'pageInfo', { from, to, total: state.total });
   dom.pagePrev.disabled = state.offset <= 0;
   dom.pageNext.disabled = state.offset + PAGE_SIZE >= state.total;
+  if (dom.paginationBar) dom.paginationBar.hidden = state.total <= PAGE_SIZE;
 }
 
 async function refreshData() {
@@ -356,6 +379,26 @@ async function bootstrap() {
   applyTheme();
   syncStageChips();
   bindEvents();
+  if (dom.suggestions) {
+    createSearchSuggest({
+      inputEl: dom.q,
+      listEl: dom.suggestions,
+      getContext: () => ({
+        lang: state.lang,
+        comarca: dom.comarca.value,
+        municipi: dom.municipi.value,
+        districte: dom.districte.value,
+        onlyWithOffer: Boolean(dom.onlyOffer && dom.onlyOffer.checked)
+      }),
+      onSelect: async (item, outsideScope) => {
+        if (outsideScope) clearScopeFilters();
+        dom.q.value = item.centre.denominacioCompleta;
+        state.offset = 0;
+        await refreshData();
+        mapCtrl.focusCentre(item.centre.codiCentre);
+      }
+    });
+  }
 
   try {
     const healthRes = await fetch('/api/health');
