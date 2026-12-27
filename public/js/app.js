@@ -52,6 +52,7 @@ const dom = {
   demanda: document.getElementById('filter-demanda'),
   q: document.getElementById('filter-q'),
   reset: document.getElementById('filters-reset'),
+  stageChips: document.getElementById('stage-chips'),
   kpis: document.getElementById('radiografia-kpis'),
   mapStatus: document.getElementById('map-status'),
   list: document.getElementById('centres-list'),
@@ -222,6 +223,15 @@ function closeCentreModal() {
   }
 }
 
+function syncStageChips() {
+  if (!dom.stageChips) return;
+  const activeStage = dom.etapa.value;
+  for (const chip of dom.stageChips.querySelectorAll('button[data-stage]')) {
+    const stage = chip.getAttribute('data-stage') || '';
+    chip.setAttribute('aria-pressed', String(stage === activeStage));
+  }
+}
+
 function bindEvents() {
   dom.langToggle.addEventListener('click', () => {
     state.lang = state.lang === 'ca' ? 'es' : 'ca';
@@ -259,6 +269,18 @@ function bindEvents() {
 
   for (const control of [dom.districte, dom.etapa, dom.naturalesa, dom.demanda]) {
     control.addEventListener('change', () => {
+      if (control === dom.etapa) syncStageChips();
+      state.offset = 0;
+      void refreshData();
+    });
+  }
+
+  if (dom.stageChips) {
+    dom.stageChips.addEventListener('click', (event) => {
+      const btn = event.target instanceof Element ? event.target.closest('button[data-stage]') : null;
+      if (!btn) return;
+      dom.etapa.value = btn.getAttribute('data-stage') || '';
+      syncStageChips();
       state.offset = 0;
       void refreshData();
     });
@@ -281,6 +303,7 @@ function bindEvents() {
   dom.reset.addEventListener('click', () => {
     dom.form.reset();
     syncTerritorySelects();
+    syncStageChips();
     state.offset = 0;
     void refreshData();
   });
@@ -309,6 +332,7 @@ function bindEvents() {
 async function bootstrap() {
   applyStaticTranslations(state.lang);
   applyTheme();
+  syncStageChips();
   bindEvents();
 
   try {

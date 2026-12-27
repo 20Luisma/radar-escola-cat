@@ -18,6 +18,11 @@ test.describe('Radar Escola CAT Interactive UI E2E', () => {
     await expect(page.locator('#map.map-offline-grid')).toBeVisible();
     await expect(page.locator('#centres-list .centre-card')).toHaveCount(8);
     await expect(page.locator('#radiografia-kpis .kpi-card').first()).toContainText('8');
+    await expect(page.locator('#radiografia-kpis')).not.toContainText('%%');
+    await expect(page.locator('#guide-card')).toBeVisible();
+    await expect(page.locator('#guide-card')).toContainText('kvmv-ahh4');
+    await expect(page.locator('#guide-card')).toContainText('99md-r3rq');
+    await expect(page.locator('#guide-card')).toContainText('wjaf-jxmt');
     await expect(page.locator('#map-status')).toContainText('8 de 8');
     await expect(page.locator('#map .leaflet-interactive')).toHaveCount(8);
     expect(pageErrors).toEqual([]);
@@ -48,6 +53,13 @@ test.describe('Radar Escola CAT Interactive UI E2E', () => {
     await page.locator('#filter-q').fill('administracio sanitaria');
     await expect(page.locator('#centres-list .centre-card')).toHaveCount(1);
     await expect(page.locator('#centres-list .centre-card h3')).toHaveText("Institut Eugeni d'Ors");
+
+    await page.locator('#filters-reset').click();
+    const i3Chip = page.locator('#stage-chips button[data-stage="i3"]');
+    await i3Chip.click();
+    await expect(i3Chip).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#filter-etapa')).toHaveValue('i3');
+    await expect(page.locator('#radiografia-kpis')).not.toContainText('%%');
   });
 
   test('opens accessible center detail modal and closes via Escape', async ({ page }) => {
@@ -71,6 +83,7 @@ test.describe('Radar Escola CAT Interactive UI E2E', () => {
     await page.locator('#lang-toggle').click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     await expect(page.locator('#filters-heading')).toContainText('Filtra centros y oferta 2026/2027');
+    await expect(page.locator('#guide-card')).toContainText('Qué hace Radar Escola CAT');
     await expect(page.locator('.site-footer')).toContainText('no se responsabiliza');
 
     await page.locator('#theme-toggle').click();

@@ -1,5 +1,11 @@
 import { demandLabel, stageLabel, t } from './i18n.js';
 
+function formatNum(value, lang) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return String(value ?? '');
+  return new Intl.NumberFormat(lang === 'es' ? 'es-ES' : 'ca-ES').format(num);
+}
+
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -48,21 +54,27 @@ export function renderRadiografia(container, radiografia, lang) {
   container.appendChild(
     createKpiCard(
       t(lang, 'kpiCentres'),
-      totalCentres,
-      t(lang, 'kpiCentresNote', { pub: centresPublics, priv: centresPrivats })
+      formatNum(totalCentres, lang),
+      t(lang, 'kpiCentresNote', {
+        pub: formatNum(centresPublics, lang),
+        priv: formatNum(centresPrivats, lang)
+      })
     )
   );
   container.appendChild(
     createKpiCard(
       t(lang, 'kpiPlaces'),
-      summary.placesOfertades,
-      t(lang, 'kpiPlacesNote', { grups: summary.grupsTotal, vac: summary.placesVacantsEstimades })
+      formatNum(summary.placesOfertades, lang),
+      t(lang, 'kpiPlacesNote', {
+        grups: formatNum(summary.grupsTotal, lang),
+        vac: formatNum(summary.placesVacantsEstimades, lang)
+      })
     )
   );
   container.appendChild(
     createKpiCard(
       t(lang, 'kpiFirstChoice'),
-      summary.assignacions1aOpcio,
+      formatNum(summary.assignacions1aOpcio, lang),
       t(lang, 'kpiFirstChoiceNote', { pct: ratioPct })
     )
   );
@@ -70,7 +82,7 @@ export function renderRadiografia(container, radiografia, lang) {
     createKpiCard(
       t(lang, 'kpiOccupancy'),
       occPct,
-      t(lang, 'kpiOccupancyNote', { total: summary.assignacionsTotal })
+      t(lang, 'kpiOccupancyNote', { total: formatNum(summary.assignacionsTotal, lang) })
     )
   );
 
@@ -91,7 +103,7 @@ export function renderRadiografia(container, radiografia, lang) {
     const dot = el('span', `dot dot-${level}`);
     dot.setAttribute('aria-hidden', 'true');
     legItem.appendChild(dot);
-    legItem.appendChild(el('span', null, `${demandLabel(lang, level)}: ${count}`));
+    legItem.appendChild(el('span', null, `${demandLabel(lang, level)}: ${formatNum(count, lang)}`));
     legend.appendChild(legItem);
   }
 
@@ -142,9 +154,9 @@ export function renderCentresList(container, items, lang, handlers) {
     card.appendChild(track);
 
     const metrics = el('div', 'centre-metrics');
-    metrics.appendChild(el('span', null, `${t(lang, 'offeredLabel')}: ${summary.placesOfertades}`));
-    metrics.appendChild(el('span', null, `${t(lang, 'firstChoiceLabel')}: ${summary.assignacions1aOpcio}`));
-    metrics.appendChild(el('span', null, `${t(lang, 'vacantsLabel')}: ${summary.placesVacantsEstimades}`));
+    metrics.appendChild(el('span', null, `${t(lang, 'offeredLabel')}: ${formatNum(summary.placesOfertades, lang)}`));
+    metrics.appendChild(el('span', null, `${t(lang, 'firstChoiceLabel')}: ${formatNum(summary.assignacions1aOpcio, lang)}`));
+    metrics.appendChild(el('span', null, `${t(lang, 'vacantsLabel')}: ${formatNum(summary.placesVacantsEstimades, lang)}`));
     card.appendChild(metrics);
 
     const actions = el('div', 'centre-actions');
