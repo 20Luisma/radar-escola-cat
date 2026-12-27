@@ -98,12 +98,13 @@ describe('stage classification and row normalizers', () => {
 
     const publicNoDistrict = normalizeCentreRow({
       codi_centre: '08000013',
-      denominaci_completa: 'Escola Test',
+      denominaci_completa: 'Castro  de  la   Peña',
       codi_naturalesa: '1',
       nom_naturalesa: 'Públic',
       codi_districte_municipal: '00',
       nom_dm: 'Ignorat'
     });
+    expect(publicNoDistrict?.denominacioCompleta).toBe('Castro de la Peña');
     expect(publicNoDistrict?.naturalesa).toBe('public');
     expect(publicNoDistrict?.codiDistricte).toBeNull();
     expect(publicNoDistrict?.nomDistricte).toBeNull();

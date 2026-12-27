@@ -47,10 +47,10 @@ export const MESSAGES = {
       'Unifica en un sol mapa tres datasets oficials en viu del curs 2026/2027 de la Generalitat de Catalunya (CC BY 4.0) per a portes obertes i preinscripció. Sense comptes, sense rastreig i sense rànquings de centres.',
     guideThermoTitle: 'Places, assignades i lliures',
     guideThermoBody:
-      'A cada targeta es compleix Places = Assignades + Lliures. En cursos d’entrada (I3, 1r ESO, 1r FP) surt tota l’oferta; a Primària només apareixen les places sobrants per a canvis de centre (per això hi ha xifres petites).',
-    guideNoOfferTitle: 'Sense oferta inicial i coordenades',
+      'A cada targeta es compleix Places = Assignades + Lliures (en ampliacions de ràtio/NEE pot superar el 100%). En cursos d’entrada (I3, 1r ESO, 1r FP) surt tota l’oferta; a Primària només les places sobrants per a canvis. En FP, «2a volta» és la 2a tanda.',
+    guideNoOfferTitle: 'Sense oferta, límits i coordenades',
     guideNoOfferBody:
-      'El directori inclou també llars d’infants (0–3), escoles de música/idiomes i centres sense places en aquest procés (en gris). Algunes coordenades del dataset oficial poden tenir errates d’origen; el mapa centra el zoom automàticament al barri.',
+      'El directori inclou llars 0–3, música/idiomes i centres sense places públiques (en gris). Aquests 3 datasets 2026/2027 no inclouen barem, zones educatives ni concerts 2026/2027. Algunes coordenades oficials tenen errates d’origen; el mapa centra el zoom al barri.',
     guideSourcesLabel: 'Fonts oficials:',
     quickStagesAria: 'Accés ràpid per etapa',
     chipAll: 'Totes',
@@ -97,7 +97,10 @@ export const MESSAGES = {
     detailStages: 'Etapes autoritzades',
     detailSummaryTitle: 'Resum d’assignació 2026/2027',
     detailTableTitle: 'Registres oficials per etapa / ensenyament',
+    detailTableNote:
+      'Nota: per ampliació excepcional de ràtio/NEE les assignacions poden superar l’oferta publicada. En FP, «2a volta» és la 2a tanda d’assignació i no se suma a «Assign.».',
     detailNoRecords: 'Aquest centre no té registres de preinscripció en els datasets 2026/2027 seleccionats.',
+    reportErrorLink: 'Has trobat una errata?',
     colEtapa: 'Etapa',
     colEnsenyament: 'Ensenyament',
     colNivell: 'Nivell / Torn',
@@ -184,10 +187,10 @@ export const MESSAGES = {
       'Unifica en un solo mapa tres conjuntos de datos oficiales en vivo del curso 2026/2027 de la Generalitat de Catalunya (CC BY 4.0) para puertas abiertas y preinscripción. Sin cuentas, sin rastreo y sin rankings de centros.',
     guideThermoTitle: 'Plazas, asignadas y libres',
     guideThermoBody:
-      'En cada tarjeta se cumple Plazas = Asignadas + Libres. En cursos de entrada (I3, 1.º ESO, 1.º FP) sale toda la oferta; en Primaria solo aparecen las plazas sobrantes para cambios de centro (por eso hay cifras pequeñas).',
-    guideNoOfferTitle: 'Sin oferta inicial y coordenadas',
+      'En cada tarjeta se cumple Plazas = Asignadas + Libres (por ampliación de ratio/NEE puede superar el 100%). En cursos de entrada (I3, 1.º ESO, 1.º FP) sale toda la oferta; en Primaria solo las plazas sobrantes para cambios. En FP, «2.ª vuelta» es la 2.ª tanda.',
+    guideNoOfferTitle: 'Sin oferta, límites y coordenadas',
     guideNoOfferBody:
-      'El directorio incluye también guarderías (0–3), escuelas de música/idiomas y centros sin plazas en este proceso (en gris). Algunas coordenadas del dataset oficial pueden tener erratas de origen; el mapa centra el zoom automáticamente en el barrio.',
+      'El directorio incluye guarderías 0–3, música/idiomas y centros sin plazas públicas (en gris). Estos 3 datasets 2026/2027 no incluyen baremo, zonas educativas ni conciertos 2026/2027. Algunas coordenadas oficiales tienen erratas de origen; el mapa centra el zoom en el barrio.',
     guideSourcesLabel: 'Fuentes oficiales:',
     quickStagesAria: 'Acceso rápido por etapa',
     chipAll: 'Todas',
@@ -234,7 +237,10 @@ export const MESSAGES = {
     detailStages: 'Etapas autorizadas',
     detailSummaryTitle: 'Resumen de asignación 2026/2027',
     detailTableTitle: 'Registros oficiales por etapa / enseñanza',
+    detailTableNote:
+      'Nota: por ampliación excepcional de ratio/NEE las asignaciones pueden superar la oferta publicada. En FP, «2.ª vuelta» es la 2.ª tanda de asignación y no se suma a «Asign.».',
     detailNoRecords: 'Este centro no tiene registros de preinscripción en los conjuntos de datos 2026/2027 seleccionados.',
+    reportErrorLink: '¿Encontraste una errata?',
     colEtapa: 'Etapa',
     colEnsenyament: 'Enseñanza',
     colNivell: 'Nivel / Turno',

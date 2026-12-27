@@ -46,7 +46,7 @@ const POST_OBLIGATORIA_PREFIX_MAP: ReadonlyArray<readonly [string, Preinscripcio
 
 function asCleanString(value: unknown): string | null {
   if (typeof value !== 'string' && typeof value !== 'number') return null;
-  const trimmed = String(value).trim();
+  const trimmed = String(value).replace(/\s+/g, ' ').trim();
   return trimmed.length > 0 ? trimmed : null;
 }
 
