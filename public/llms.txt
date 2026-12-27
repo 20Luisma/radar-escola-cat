@@ -1,16 +1,28 @@
 # Radar Escola CAT
 
-> Public, open-source, zero-cost web application and planned read-only Model Context Protocol (MCP) server unifying official **2026/2027** education open data in Catalonia (Català / Español): schools, compulsory pre-enrollment (I3–ESO), and Baccalaureate/FP seat assignments, powered by Generalitat de Catalunya / Departament d'Educació (CC BY 4.0) with zero paid API keys and zero user tracking.
+> Public, open-source, zero-cost web application and read-only Model Context Protocol (MCP) server unifying official **2026/2027** education open data in Catalonia (Català / Español): schools, compulsory pre-enrollment (I3–ESO), and Baccalaureate/FP seat assignments, powered by Generalitat de Catalunya / Departament d'Educació (CC BY 4.0) with zero paid API keys and zero user tracking.
 
 - Source Code (MIT): https://github.com/20Luisma/radar-escola-cat
+- MCP Registry Metadata: `server.json`
 - Planned Public URL: https://escola.creawebes.com
 
-## Public HTTP Endpoints (Bootstrap)
+## Public REST Endpoints (`2026/2027`, read-only)
 
-- `GET /api/health` — Service status, course (`2026/2027`) and runtime mode (`live` or `fixtures`).
+- `GET /api/health` — Service status, course (`2026/2027`), and runtime mode (`live` or `fixtures`).
+- `GET /api/locations` — Territorial catalog (comarques, municipalities, and districts with center counts).
+- `GET /api/centres` — Filtered school directory with objective first-choice demand/supply metrics (`comarca`, `municipi`, `districte`, `naturalesa`, `etapa`, `nivell`, `demanda`, `q`, `bbox`, `limit`, `offset`).
+- `GET /api/centres/{codi}` — Directory metadata and official `2026/2027` seat assignments for a single school by 8-digit `codi_centre`.
+- `GET /api/radiografia` — Aggregated supply, first-choice assignment, and demand-bracket statistics across a filtered territory.
 - `GET /llms.txt` — Machine-readable summary for AI agents and search engines.
 
-## Planned Official Data Sources (`2026/2027`, CC BY 4.0)
+## Remote Read-Only MCP Endpoint (`POST /mcp`, Streamable HTTP JSON-RPC 2.0)
+
+- `list_locations` — Returns comarques, municipalities, and districts for `2026/2027`.
+- `search_centres` — Searches schools with objective supply/demand data sorted alphabetically (no rankings).
+- `get_centre_detail` — Returns official metadata and seat assignments for a single `codi_centre`.
+- `get_territory_radiografia` — Returns aggregated statistics by educational stage and demand level.
+
+## Official Data Sources (`2026/2027`, CC BY 4.0)
 
 - Directori de centres docents anual (`kvmv-ahh4`): https://analisi.transparenciacatalunya.cat/d/kvmv-ahh4
 - Estadística d'assignació de places de Preinscripció obligatòria i Infantil 2n cicle (`99md-r3rq`): https://analisi.transparenciacatalunya.cat/d/99md-r3rq

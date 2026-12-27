@@ -8,25 +8,37 @@
 
 Public, open-source, zero-cost web application (**no accounts, no paid API keys**) unifying **official `2026/2027` open data on schools, compulsory pre-enrollment (`I3`–`ESO`), and Baccalaureate/Vocational Training (FP) seat assignments across Catalonia**, powered by **Transparència Catalunya / Departament d'Educació** (CC BY 4.0).
 
-> **Current status:** verified bootstrap seed (Code ITV 7/7 + green CI + `/api/health` + `/llms.txt` + WCAG 2.1 AA shell), ready to build the MVP ahead of February 2027 school open days.
+> **Current status:** pure `2026/2027` domain, atomic JSON disk cache, resilient Socrata client, read-only REST API (`/api/locations`, `/api/centres`, `/api/centres/:codi`, `/api/radiografia`), and remote Streamable HTTP MCP server (`POST /mcp` + `server.json`) completed with Code ITV 7/7 + green CI. Next milestone: local Leaflet map and bilingual CA/ES UI.
 
-## Planned architecture
+## Architecture
 
 ```mermaid
 flowchart LR
   WEB["Web UI (Local Leaflet · CA/ES · WCAG AA)"]
-  INT["Interfaces (node:http · REST API · MCP · CSP)"]
-  APP["Application (Orchestration by codi_centre)"]
-  DOM["Pure Domain (2026/2027 Normalizers · Demand Metrics)"]
-  INF["Infrastructure (JsonDiskCache · SocrataClient · ErrorLogger)"]
+  AI["AI Agents (Streamable HTTP MCP · /mcp)"]
+  INT["Interfaces (node:http · apiRouter · mcpHandler · queryParser · CSP)"]
+  APP["Application (RadarService · orchestration by codi_centre)"]
+  DOM["Pure Domain (2026/2027 Normalizers · Zero-ranking metrics)"]
+  INF["Infrastructure (AtomicDiskCache · SocrataClient · RateLimiter · ErrorLogger)"]
   SRC["Official Sources (Transparència Catalunya CC BY 4.0)"]
 
   WEB --> INT
+  AI --> INT
   INT --> APP
   APP --> DOM
   APP --> INF
   INF --> SRC
 ```
+
+## REST endpoints & remote MCP server (`2026/2027`, read-only)
+
+- `GET /api/health` — Service status, course (`2026/2027`), and mode (`live` / `fixtures`).
+- `GET /api/locations` — Territorial catalog of comarques, municipalities, and districts.
+- `GET /api/centres` — Filtered, paginated directory sorted alphabetically (`comarca`, `municipi`, `districte`, `naturalesa`, `etapa`, `nivell`, `demanda`, `q`, `bbox`, `limit`, `offset`).
+- `GET /api/centres/:codi` — Center metadata and seat assignment records by `codi_centre`.
+- `GET /api/radiografia` — Objective aggregates by stage and demand bracket.
+- `POST /mcp` — Streamable HTTP MCP server (JSON-RPC 2.0) with 4 read-only tools: `list_locations`, `search_centres`, `get_centre_detail`, and `get_territory_radiografia`. Registry metadata in [`server.json`](server.json).
+- `GET /llms.txt` — Machine-readable summary for AI agents and search engines.
 
 ## Verified official sources (`2026/2027`, CC BY 4.0)
 

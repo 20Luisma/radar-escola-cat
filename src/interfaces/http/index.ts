@@ -1,11 +1,19 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { RadarService } from '../../application/radarService.js';
+import { AtomicDiskCache } from '../../infrastructure/cache.js';
 import { loadConfig } from '../../infrastructure/config.js';
 import { ErrorLogger } from '../../infrastructure/logger.js';
+import { SlidingWindowRateLimiter } from '../../infrastructure/rateLimiter.js';
+import { SocrataClient } from '../../infrastructure/socrataClient.js';
 import { createHttpServer } from './server.js';
 
 const config = loadConfig();
 const logger = new ErrorLogger(config.logDir, config.sentryDsn);
+const cache = new AtomicDiskCache(config.cacheDir);
+const socrataClient = new SocrataClient({ config, cache, logger });
+const radarService = new RadarService(socrataClient);
+const rateLimiter = new SlidingWindowRateLimiter();
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.resolve(currentDir, '../../../public');
 
@@ -19,7 +27,7 @@ process.on('unhandledRejection', (reason) => {
   });
 });
 
-const server = createHttpServer({ config, logger, publicDir });
+const server = createHttpServer({ config, logger, publicDir, radarService, rateLimiter });
 
 server.on('error', (err: NodeJS.ErrnoException) => {
   if (err.code === 'EADDRINUSE') {
