@@ -13,6 +13,13 @@ export type CacheLookupResult<T> =
   | { status: 'miss' };
 
 const DEFAULT_TTL_MS = 6 * 60 * 60 * 1000;
+const MAX_MEMORY_ENTRIES = 64;
+
+interface MemoryCacheEntry {
+  savedAt: string;
+  savedMs: number;
+  data: unknown;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -23,10 +30,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * Writes to a unique temporary file before renaming to prevent partial reads.
  */
 export class AtomicDiskCache {
+  private readonly memory = new Map<string, MemoryCacheEntry>();
+
   constructor(
     private readonly cacheDir: string,
     private readonly defaultTtlMs = DEFAULT_TTL_MS
   ) {}
+
+  private setMemory(key: string, savedAt: string, savedMs: number, data: unknown): void {
+    if (!this.memory.has(key) && this.memory.size >= MAX_MEMORY_ENTRIES) {
+      const oldestKey = this.memory.keys().next().value;
+      if (oldestKey !== undefined) {
+        this.memory.delete(oldestKey);
+      }
+    }
+    this.memory.set(key, { savedAt, savedMs, data });
+  }
 
   buildKey(namespace: string, params: Record<string, string>): string {
     const sortedEntries = Object.entries(params).sort(([a], [b]) => a.localeCompare(b));
@@ -40,6 +59,11 @@ export class AtomicDiskCache {
   }
 
   async get<T>(key: string, ttlMs = this.defaultTtlMs): Promise<CacheLookupResult<T>> {
+    const cached = this.memory.get(key);
+    if (cached !== undefined) {
+      const status = Date.now() - cached.savedMs <= ttlMs ? 'fresh' : 'stale';
+      return { status, data: cached.data as T, savedAt: cached.savedAt };
+    }
     try {
       const raw = await readFile(this.filePath(key), 'utf8');
       const parsed: unknown = JSON.parse(raw);
@@ -50,6 +74,7 @@ export class AtomicDiskCache {
       if (!Number.isFinite(savedMs)) {
         return { status: 'miss' };
       }
+      this.setMemory(key, parsed['savedAt'], savedMs, parsed['data']);
       const ageMs = Date.now() - savedMs;
       const status = ageMs <= ttlMs ? 'fresh' : 'stale';
       return { status, data: parsed['data'] as T, savedAt: parsed['savedAt'] };
@@ -68,6 +93,7 @@ export class AtomicDiskCache {
     try {
       await writeFile(temp, JSON.stringify(envelope), 'utf8');
       await rename(temp, target);
+      this.setMemory(key, savedAt, Date.parse(savedAt), data);
       return savedAt;
     } catch (err) {
       await unlink(temp).catch(() => undefined);

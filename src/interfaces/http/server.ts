@@ -54,6 +54,12 @@ type BodyReadResult =
   | { ok: true; data: unknown }
   | { ok: false; kind: 'payload_too_large' | 'invalid_json' };
 
+const LONG_CACHE_EXTENSIONS = new Set<string>(['.png', '.svg', '.css', '.js']);
+
+function staticCacheControl(ext: string): string {
+  return LONG_CACHE_EXTENSIONS.has(ext) ? 'public, max-age=3600' : 'public, max-age=300';
+}
+
 function applySecurityHeaders(res: ServerResponse): void {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
@@ -267,6 +273,7 @@ async function handleRequest(
     applySecurityHeaders(res);
     res.statusCode = 200;
     res.setHeader('Content-Type', MIME_TYPES[ext] ?? 'application/octet-stream');
+    res.setHeader('Cache-Control', staticCacheControl(ext));
     res.end(method === 'HEAD' ? undefined : content);
   } catch {
     sendJson(res, 404, { error: 'not_found' });
