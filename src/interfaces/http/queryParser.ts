@@ -131,6 +131,13 @@ function parseFilterFromGetter(getRaw: (key: string) => string | undefined): Par
   if (!demanda.ok) return demanda.result;
   if (demanda.value) filter.demanda = demanda.value as DemandaNivell;
 
+  const rawOnlyWithOffer = getRaw('onlyWithOffer')?.trim().toLowerCase();
+  if (rawOnlyWithOffer) {
+    if (rawOnlyWithOffer === 'true' || rawOnlyWithOffer === '1') filter.onlyWithOffer = true;
+    else if (rawOnlyWithOffer === 'false' || rawOnlyWithOffer === '0') filter.onlyWithOffer = false;
+    else return fail('onlyWithOffer', 'must be true or false');
+  }
+
   const rawBbox = getRaw('bbox')?.trim();
   if (rawBbox) {
     const bbox = parseBboxString(rawBbox);
@@ -169,7 +176,7 @@ export function parseCentreFilterRecord(input: Record<string, unknown>): ParseFi
       stringified.set(key, value.map(String).join(','));
       continue;
     }
-    if (typeof value === 'string' || typeof value === 'number') {
+    if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
       stringified.set(key, String(value));
       continue;
     }

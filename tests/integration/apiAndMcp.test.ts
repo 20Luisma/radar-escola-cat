@@ -81,6 +81,13 @@ describe('REST API integration', () => {
     const badBboxRes = await fetch(`${baseUrl}/api/centres?bbox=bad`);
     expect(badBboxRes.status).toBe(400);
 
+    const onlyOfferRes = await fetch(`${baseUrl}/api/centres?onlyWithOffer=true`);
+    expect(onlyOfferRes.status).toBe(200);
+    expect(((await onlyOfferRes.json()) as { total: number }).total).toBe(7);
+
+    const badOnlyOfferRes = await fetch(`${baseUrl}/api/centres?onlyWithOffer=invalid`);
+    expect(badOnlyOfferRes.status).toBe(400);
+
     const radioRes = await fetch(`${baseUrl}/api/radiografia?municipi=Barcelona`);
     expect(radioRes.status).toBe(200);
     const radio = (await radioRes.json()) as { radiografia: { totalCentres: number } };

@@ -30,6 +30,10 @@ const FILTER_PROPERTIES = {
   nivell: { type: 'string', description: 'Level number within the stage (e.g. 1 for I3).' },
   demanda: { type: 'string', enum: [...VALID_DEMANDA], description: 'First-choice demand bracket.' },
   q: { type: 'string', description: 'Free-text search over school name, code, address, or study.' },
+  onlyWithOffer: {
+    type: 'boolean',
+    description: 'When true, returns only centers with offered seats in 2026/2027 pre-enrollment.'
+  },
   bbox: { type: 'string', description: 'WGS84 bounding box: minLon,minLat,maxLon,maxLat.' }
 } as const;
 

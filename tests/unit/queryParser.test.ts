@@ -84,10 +84,23 @@ describe('queryParser', () => {
   });
 
   it('supports MCP record objects including array bbox and rejects non-primitive fields', () => {
+    expect(parseCentreFilterParams(new URLSearchParams({ onlyWithOffer: 'true' }))).toEqual({
+      ok: true,
+      filter: { onlyWithOffer: true }
+    });
+    expect(parseCentreFilterParams(new URLSearchParams({ onlyWithOffer: 'false' }))).toEqual({
+      ok: true,
+      filter: { onlyWithOffer: false }
+    });
+    expect(parseCentreFilterParams(new URLSearchParams({ onlyWithOffer: 'maybe' }))).toMatchObject({
+      ok: false,
+      field: 'onlyWithOffer'
+    });
     expect(
       parseCentreFilterRecord({
         municipi: 'Barcelona',
         limit: 10,
+        onlyWithOffer: true,
         bbox: [2.1, 41.3, 2.2, 41.5],
         districte: undefined
       })
@@ -96,6 +109,7 @@ describe('queryParser', () => {
       filter: {
         municipi: 'Barcelona',
         limit: 10,
+        onlyWithOffer: true,
         bbox: [2.1, 41.3, 2.2, 41.5]
       }
     });

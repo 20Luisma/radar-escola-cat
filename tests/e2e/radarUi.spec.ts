@@ -16,9 +16,11 @@ test.describe('Radar Escola CAT Interactive UI E2E', () => {
     await page.goto('/');
     await expect(page.locator('#map.leaflet-container')).toBeVisible();
     await expect(page.locator('#map.map-offline-grid')).toBeVisible();
-    await expect(page.locator('#centres-list .centre-card')).toHaveCount(8);
-    await expect(page.locator('#radiografia-kpis .kpi-card').first()).toContainText('8');
+    await expect(page.locator('#filter-only-offer')).toBeChecked();
+    await expect(page.locator('#centres-list .centre-card')).toHaveCount(7);
+    await expect(page.locator('#radiografia-kpis .kpi-card').first()).toContainText('7');
     await expect(page.locator('#radiografia-kpis')).not.toContainText('%%');
+    await expect(page.locator('#centres-list')).not.toContainText('Sense oferta inicial');
     await expect(page.locator('#guide-link')).toBeVisible();
     await expect(page.locator('#guide-card')).toBeVisible();
     await expect(page.locator('#guide-card')).toContainText('kvmv-ahh4');
@@ -32,17 +34,25 @@ test.describe('Radar Escola CAT Interactive UI E2E', () => {
     await expect(page.locator('#centres-list .centre-card').first()).toContainText('Places preinscripció');
     await expect(page.locator('#centres-list .centre-card').first()).toContainText('Assignades');
     await expect(page.locator('#centres-list .centre-card').first()).toContainText('Lliures');
-    await expect(page.locator('#map-status')).toContainText('8 de 8');
-    await expect(page.locator('#map .leaflet-interactive')).toHaveCount(8);
+    await expect(page.locator('#map-status')).toContainText('7 de 7');
+    await expect(page.locator('#map .leaflet-interactive')).toHaveCount(7);
     expect(pageErrors).toEqual([]);
     expect(cspErrors).toEqual([]);
   });
 
-  test('filters by municipality, district enablement, stage, search, and resets cleanly', async ({
+  test('filters by municipality, district enablement, stage, search, onlyWithOffer toggle, and resets cleanly', async ({
     page
   }) => {
     await page.goto('/');
+    await expect(page.locator('#centres-list .centre-card')).toHaveCount(7);
+
+    await page.locator('#filter-only-offer').uncheck();
     await expect(page.locator('#centres-list .centre-card')).toHaveCount(8);
+    await expect(page.locator('#centres-list')).toContainText('FP Núria');
+
+    await page.locator('#filters-reset').click();
+    await expect(page.locator('#filter-only-offer')).toBeChecked();
+    await expect(page.locator('#centres-list .centre-card')).toHaveCount(7);
 
     await expect(page.locator('#filter-districte')).toBeDisabled();
     await page.locator('#filter-municipi').selectOption('08019');
@@ -56,7 +66,7 @@ test.describe('Radar Escola CAT Interactive UI E2E', () => {
     expect(titles).toEqual(['Amor de Dios', 'Sagrat Cor-Esclaves']);
 
     await page.locator('#filters-reset').click();
-    await expect(page.locator('#centres-list .centre-card')).toHaveCount(8);
+    await expect(page.locator('#centres-list .centre-card')).toHaveCount(7);
     await expect(page.locator('#filter-districte')).toBeDisabled();
 
     await page.locator('#filter-q').fill('administracio sanitaria');

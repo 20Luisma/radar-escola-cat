@@ -88,6 +88,12 @@ describe('analytics', () => {
       { demanda: 'sense_oferta', municipi: 'Gavà' }
     );
     expect(bySenseOferta.map((entry) => entry.centre.codiCentre)).toEqual(['08031976']);
+
+    const onlyWithOffer = filterCentresWithDemand(joinCentresWithAssignacions(centres, assignacions), {
+      onlyWithOffer: true
+    });
+    expect(onlyWithOffer).toHaveLength(7);
+    expect(onlyWithOffer.some((entry) => entry.centre.codiCentre === '08031976')).toBe(false);
   });
 
   it('builds sorted location catalog and aggregated territory radiografia', () => {

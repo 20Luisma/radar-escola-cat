@@ -189,6 +189,7 @@ export function filterCentresWithDemand(
       if (filter.etapa && !matchesStageFilter(item, filter.etapa)) return false;
       if (filter.nivell && item.assignacions.length === 0) return false;
       if (filter.demanda && item.summary.demandaNivell !== filter.demanda) return false;
+      if (filter.onlyWithOffer && item.summary.placesOfertades <= 0) return false;
       if (filter.q && !matchesSearchQuery(item, filter.q)) return false;
       if (filter.bbox && !matchesBbox(centre, filter.bbox)) return false;
       return true;
