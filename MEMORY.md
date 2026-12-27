@@ -3,35 +3,44 @@
 ## Contexto General
 - **Proyecto:** Radar Escola CAT (`radar-escola-cat`, repo público `https://github.com/20Luisma/radar-escola-cat`, licencia MIT).
 - **Ruta local activa:** `/Users/admin/Proyectos/radar-escola-cat` (fuera de iCloud Drive).
-- **Puertos locales:** `4192` (app dev/start) y `4193` (Playwright E2E). Futuro dominio previsto: `https://escola.creawebes.com`.
+- **Puertos locales:** `4192` (app dev/start) y `4193` (Playwright E2E).
+- **Producción viva:** **`https://escola.creawebes.com`** (MCP remoto Streamable HTTP en `https://escola.creawebes.com/mcp`, certificado Let's Encrypt válido hasta `2027-03-27` con renovación automática).
 - **Objetivo:** 4.ª herramienta del póker open-data/MCP de CREAWEBES (*Pulso INE MCP → Radar Vivienda BCN + INCASÒL → Radar Salut CAT → Radar Escola CAT*). Visor público y servidor MCP con **datos oficiales vivos del curso `2026/2027`** de centros educativos, preinscripción obligatoria (`I3`, `Primària`, `ESO`) y post-obligatoria (`Batxillerat`, `FP`) en Catalunya, pensado para portes obertes de febrero y preinscripción de marzo.
 - **Líneas rojas legales y éticas:** 0 rankings de colegios, 0 datos personales, 0 login/rastreo, 0 API keys pagas, atribución oficial CC BY 4.0 Generalitat de Catalunya y exención explícita por erratas/omisiones del organismo emisor.
 
 ## Arquitectura Técnica
-- **Stack:** Node.js `>= 22` LTS + TypeScript estricto (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) + servidor HTTP nativo (`node:http`) + 0 nuevas dependencias de runtime + Frontend modular (`public/`) previsto con Leaflet vendored local + **CA / ES** + `/mcp` + `/llms.txt`.
+- **Stack:** Node.js `>= 22` LTS en local (VPS actual corre `v20.20.2`, emite `npm warn EBADENGINE` sin afectar ejecución) + TypeScript estricto (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) + servidor HTTP nativo (`node:http`) + Leaflet `1.9.4` autohospedado vía `/vendor/leaflet/*` + **CA / ES** WCAG 2.1 AA + `/mcp` + `/llms.txt`.
 - **Capas implementadas:**
-  - **Dominio puro (`src/domain/`):** `types.ts`, `normalizers.ts` y `analytics.ts` (normalización a `2026/2027`, métricas descriptivas sin rankings, join por `codiCentre`, orden alfabético determinista, catálogo territorial y radiografía agregada).
-  - **Infraestructura (`src/infrastructure/`):** `config.ts`, `logger.ts`, `cache.ts` (`AtomicDiskCache` SHA-256 con escritura temporal + `rename`), `fixtures.ts` (8 centros offline `2026/2027` con emails `@example.com`), `socrataClient.ts` (validación anti-inyección SoQL, reintento único en 429/5xx, fallback a caché obsoleta) y `rateLimiter.ts` (`SlidingWindowRateLimiter` 60 req/min/IP con soporte `TRUST_PROXY`).
-  - **Aplicación (`src/application/`):** `radarService.ts` (`getLocations`, `listCentres` acotado/paginado, `getCentreDetail`, `getRadiografia`).
-  - **Interfaces (`src/interfaces/`):** `http/queryParser.ts` (validación compartida REST/MCP), `http/apiRouter.ts` (`/api/health`, `/api/locations`, `/api/centres`, `/api/centres/:codi`, `/api/radiografia`), `http/server.ts` (CSP estricta, body cap 32 KiB en `/mcp`, HTTP 413/405/429/502), `http/index.ts`, `mcp/mcpHandler.ts` (Streamable HTTP JSON-RPC 2.0, 4 tools de solo lectura), `server.json` y `public/llms.txt`.
-- **Datasets oficiales `2026/2027` verificados (Socrata `analisi.transparenciacatalunya.cat`, CC BY 4.0, cruce por `codi_centre`):**
-  - `kvmv-ahh4` — Directori de centres docents anual (`curs='2026/2027'`). **Aviso:** ignorar `geo_1` (corrupto con enteros sin decimales); usar `coordenades_geo_x` (lon) y `coordenades_geo_y` (lat). Usa `codi_municipi` (5 dígitos).
-  - `99md-r3rq` — Assignació de places Preinscripció obligatòria i Infantil 2n cicle (`curs='2026-2027'` con guión). Usa `codi_municipi_5` y `coordenades_geo_x`/`y`.
-  - `wjaf-jxmt` — Assignació de places Preinscripció Batxillerat i FP (`curs='2026/2027'`). **Aviso:** columna oficial con typo `assginacions_1a_peticio` (fallback a `assignacions_1a_peticio`), usa `longitud`/`latitud` y `codi_municipi_5`.
-  - `8spq-9nx7` (Concerts educatius) **excluido en MVP** porque su último curso publicado es `2024-2025` (evita mezclar años distintos).
-- **ADRs:**
-  - `docs/adr/ADR-001-arquitectura-radar-escola-cat.md`
+  - **Dominio puro (`src/domain/`):** `types.ts`, `normalizers.ts` (colapsa espacios dobles, normaliza `2026-2027` → `2026/2027`, valida bounds Catalunya ignorando `geo_1`, lee `assginacions_1a_peticio`) y `analytics.ts` (métricas descriptivas sin rankings, join por `codiCentre`, `onlyWithOffer`, orden alfabético A–Z, catálogo territorial y radiografía).
+  - **Infraestructura (`src/infrastructure/`):** `config.ts`, `logger.ts`, `cache.ts` (`AtomicDiskCache` SHA-256), `fixtures.ts` (emails `@example.com`), `socrataClient.ts` (anti-inyección SoQL, reintento único 429/5xx, single-flight coalescing, fallback stale) y `rateLimiter.ts` (`60 req/min/IP` con `TRUST_PROXY`).
+  - **Aplicación (`src/application/`):** `radarService.ts` (`getLocations`, `listCentres`, `getCentreDetail`, `getRadiografia`).
+  - **Interfaces (`src/interfaces/`):** `http/queryParser.ts` (incluye `onlyWithOffer`), `http/apiRouter.ts`, `http/server.ts` (CSP estricta sin `unsafe-inline`, `/vendor/leaflet/*` allow-listed, body cap 32 KiB en `/mcp`, HTTP 413/405/429/502), `mcp/mcpHandler.ts` (4 tools de solo lectura), `server.json` y `public/llms.txt`.
+  - **Frontend modular (`public/`):** `index.html`, `css/{tokens,styles,components}.css`, `js/{i18n,mapView,renderers,app}.js` — cero `innerHTML`, tema claro/oscuro, bilingüe CA/ES, `onlyWithOffer` marcado por defecto, chips de cursos reales de entrada (`I3`, `1r ESO`, `1r Batxillerat`, `1r CFPM`, `1r CFPS`, `Primària`), zoom anti-outliers (`computeFocusBounds`), guía explicativa `#guide-card` bajo el mapa + enlace `#report-error-link` a GitHub Issues.
+- **Despliegue oficial:** `bin/deploy.sh` (`--dry-run`, pre-flight, `rsync`, `.env` `chmod 600` con `TRUST_PROXY=true`, PM2 `radar-escola-cat` en `/opt/radar-escola-cat`, puerto `4192`, verificaciones HTTP 200), `.env.deploy.example` y `deploy/nginx-radar-escola-cat.conf.template` (vhost real en `/etc/nginx/sites-available/escola.creawebes.com`). `.env.deploy` local con `chmod 600` ignorado por Git.
+- **Datasets oficiales `2026/2027` verificados (CC BY 4.0, auditoría sobre 31.546 filas reales):**
+  - `kvmv-ahh4` (`5.428` centros, `2.952` con oferta pública de preinscripción, `0` huérfanos, `20` outliers geográficos en origen, `5` nombres con doble espacio ya saneados). Ignorar `geo_1`, usar `coordenades_geo_x`/`y` y `codi_municipi`.
+  - `99md-r3rq` (`24.572` filas obligatoria + Infantil 2n cicle, `curs='2026-2027'` con guión, `codi_municipi_5`).
+  - `wjaf-jxmt` (`6.974` filas Batxillerat + FP, typo literal `assginacions_1a_peticio`, `longitud`/`latitud`, `codi_municipi_5`).
+  - `259` filas con ampliación excepcional de ratio/NEE (`assignacions > placesOfertades`) y `349` con `places: 0` y `assignacions > 0`; documentado en ficha modal y guía.
+  - `8spq-9nx7` (Concerts) excluido en MVP por terminar en `2024-2025`.
+- **ADRs:** `docs/adr/ADR-001-arquitectura-radar-escola-cat.md`.
 
 ## Estado Actual y Próximos Pasos
-- **Estado actual:** Hitos 1 y 2 completados y mergeados en `main` (`648ddee`), checkpoint tag **`v-estable-2026-12-27`** pusheado en `origin`.
-  - Calidad verificada: **11 archivos / 33 tests** unitarios e integración (**96.05 %** stmts · **90.48 %** branch · **98.33 %** funcs · **98.26 %** lines), **2 E2E Playwright Chromium**, **0 CVEs**, **ITV 7/7 `APTO`** (0 observaciones, checklist 6/6 al 100 %) y **GitHub Actions CI en verde**.
+- **Estado actual:** MVP completo **en producción** en `https://escola.creawebes.com` (`3b36cd6`), **11 archivos / 35 tests** (`95.99%` stmts · `90.85%` branch · `98.36%` funcs · `98.07%` lines), **6 E2E Playwright Chromium**, **0 CVEs**, **ITV 7/7 `APTO`** y **GitHub Actions CI en verde**.
+- **Tag previo existente:** `v-estable-2026-12-27` en `648ddee` (pendiente confirmar con Martín nuevo tag estable de producción, ej. `v-estable-2026-12-27-prod` o `v1.0.0`).
 - **Próximos pasos:**
-  1. **Hito 3 (próximo Issue):** Mapa Leaflet vendored local + filtros bilingües CA/ES (`I3`, `Primària`, `ESO`, `Batxillerat`, `FP`), titularidad (`Públic` / `Privat`), termómetro de ocupación en 1.ª opción, ficha de centro y radiografía territorial WCAG 2.1 AA + tests E2E completos.
-  2. Validación previa a portes obertes de febrero de 2027, despliegue en `https://escola.creawebes.com` (PM2 + Nginx + Certbot HTTPS) y publicación en Official MCP Registry (`server.json`).
+  1. Confirmar tag estable + opcional GitHub Release (`CHANGELOG` / artefactos).
+  2. Publicar `server.json` en **Official MCP Registry** cuando Martín lo apruebe.
+  3. Recoger feedback real de familias, AFAs y docentes antes de portes obertes (febrero 2027) vía `#report-error-link` (GitHub Issues).
+  4. Valorar actualización de Node.js en VPS de `v20.20.2` a `v22 LTS` en mantenimiento programado.
 
 ## Historial de Sesiones
-- **2026-12-27 (Sesión 1 — Bootstrap semilla):** Verificación en vivo de esquemas Socrata (`kvmv-ahh4`, `99md-r3rq`, `wjaf-jxmt`, `8spq-9nx7`), decisión de mantener coherencia temporal **100 % `2026/2027`**, creación de estructura documental, `ADR-001`, `LICENSE`, `SECURITY.md`, `public/llms.txt`, shell HTTP/WCAG AA, tests base, arnés ITV 7/7 + CI + hook `pre-push` y creación del repo público `20Luisma/radar-escola-cat`.
-- **2026-12-27 (Sesión 2 — Hito 1 + Hito 2 + Tag estable):**
-  - **Issue #1 / PR #2 (`343d325`):** Dominio puro `2026/2027` (`types.ts`, `normalizers.ts`, `analytics.ts`), `AtomicDiskCache`, `fixtures.ts` (emails saneados a `@example.com` tras aviso PII de ITV), `SocrataClient`, `RadarService` y 5 suites unitarias (20/20 tests, ITV 7/7 `APTO`, CI verde).
-  - **Issue #3 / PR #4 (`648ddee`):** `SlidingWindowRateLimiter`, `queryParser.ts`, `apiRouter.ts`, `mcpHandler.ts` (Streamable HTTP JSON-RPC 2.0, 4 tools de solo lectura), `server.json`, actualización de `public/llms.txt`, `README.md` y `README.en.md`, más tests unitarios/integración/E2E (33/33 tests, 96.05 % stmts, ITV 7/7 `APTO`, CI verde).
-  - **Checkpoint tag:** `v-estable-2026-12-27` creado y pusheado a `origin` tras pasar ITV 7/7 `APTO`.
+- **2026-12-27 (Sesión 1 — Bootstrap semilla):** Verificación en vivo de esquemas Socrata, `ADR-001`, `LICENSE`, `SECURITY.md`, `public/llms.txt`, arnés ITV 7/7 + CI + hook `pre-push` y creación del repo público `20Luisma/radar-escola-cat`.
+- **2026-12-27 (Sesión 2 — Hitos 1 y 2 + Tag):** Issue #1 / PR #2 (`343d325` dominio + caché + SocrataClient + fixtures), Issue #3 / PR #4 (`648ddee` API REST + MCP remoto + `server.json`), tag `v-estable-2026-12-27`.
+- **2026-12-27 (Sesión 3 — Hito 3, Deploy VPS, Auditoría real y Pulido UX):**
+  - Issue #5 / PR #6 (`5bbe83e`): Leaflet `/vendor/leaflet/*` bajo CSP estricta, UI bilingüe CA/ES WCAG 2.1 AA, modal y E2E Playwright.
+  - Issue #7 / PR #8 (`0acb3d8`): single-flight coalescing en `SocrataClient` + `bin/deploy.sh` + `.env.deploy.example` + plantilla Nginx; DNS `escola.creawebes.com` propagado, Nginx + Certbot HTTPS configurados, deploy real en `/opt/radar-escola-cat` (PM2 puerto `4192`) y URL viva sincronizada (`5661bcb`).
+  - Issue #9 / PR #10 (`dc3793f`): fix `59.4%%`, `Intl.NumberFormat`, grilla KPI 4 columnas, guía desplegable y chips rápidos.
+  - Issue #11 / PR #12 (`a28afd8`): guía movida bajo `.workspace` + botón `Com funciona?`, cuentas transparentes (`Places / Assignades / Lliures`), chips de cursos reales de entrada (`nivell=1`) y zoom anti-outliers (`computeFocusBounds`).
+  - Issue #13 / PR #14 (`f17684c`): filtro `onlyWithOffer` en dominio/REST/MCP y checkbox activo por defecto (`2.952` centros con plazas frente a `5.428` totales).
+  - Auditoría de invariantes sobre `5.428` centros y `31.546` filas reales `2026/2027` (`0` huérfanos, `0` errores aritméticos) + Issue #15 / PR #16 (`3b36cd6`): limpieza de espacios dobles, nota sobre ampliación de ratio/NEE y `2a volta` en FP, límites explícitos y enlace `#report-error-link`. Redeploy final verificado HTTP 200.
