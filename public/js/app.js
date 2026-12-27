@@ -8,27 +8,21 @@ import {
   renderRadiografia
 } from './renderers.js';
 import { createSearchSuggest } from './searchSuggest.js';
+import {
+  applyUrlFiltersToDom,
+  buildCentreShareUrl,
+  copyTextToClipboard,
+  readStorage,
+  readUrlFilters,
+  syncUrlState,
+  writeStorage
+} from './urlState.js';
 
 const PAGE_SIZE = 10;
-
-function readStorage(key, fallback) {
-  try {
-    return window.localStorage.getItem(key) || fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function writeStorage(key, value) {
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    // Ignore storage errors in restricted browsing contexts.
-  }
-}
+const initialUrl = readUrlFilters();
 
 const state = {
-  lang: readStorage('radar-escola-lang', 'ca') === 'es' ? 'es' : 'ca',
+  lang: initialUrl.lang || (readStorage('radar-escola-lang', 'ca') === 'es' ? 'es' : 'ca'),
   theme: readStorage('radar-escola-theme', 'light') === 'dark' ? 'dark' : 'light',
   mode: 'live',
   catalog: null,
@@ -38,8 +32,10 @@ const state = {
   lastItems: [],
   lastRadiografia: null,
   activeDetail: null,
+  pendingCentre: initialUrl.centre,
   lastTrigger: null,
-  searchTimer: null
+  searchTimer: null,
+  shareResetTimer: null
 };
 
 const dom = {
@@ -71,6 +67,7 @@ const dom = {
   modalTitle: document.getElementById('modal-title'),
   modalSubtitle: document.getElementById('modal-subtitle'),
   modalBody: document.getElementById('modal-body'),
+  modalShare: document.getElementById('modal-share'),
   modalClose: document.getElementById('modal-close')
 };
 
@@ -94,32 +91,13 @@ function updateHealthBadge(ok) {
 
 function syncTerritorySelects() {
   if (!state.catalog) return;
-  const selectedComarca = dom.comarca.value;
-  populateSelect(
-    dom.comarca,
-    state.catalog.comarques.map((c) => ({ value: c.codi, label: `${c.nom} (${c.centres})` })),
-    selectedComarca,
-    t(state.lang, 'allComarques')
-  );
-
-  const municipis = selectedComarca
-    ? state.catalog.municipis.filter((m) => m.codiComarca === selectedComarca)
-    : state.catalog.municipis;
-  populateSelect(
-    dom.municipi,
-    municipis.map((m) => ({ value: m.codi, label: `${m.nom} (${m.centres})` })),
-    dom.municipi.value,
-    t(state.lang, 'allMunicipis')
-  );
-
-  const districtes = state.catalog.districtesByMunicipi[dom.municipi.value] || [];
-  dom.districte.disabled = districtes.length === 0;
-  populateSelect(
-    dom.districte,
-    districtes.map((d) => ({ value: d.codi, label: `${d.nom} (${d.centres})` })),
-    dom.districte.value,
-    t(state.lang, 'allDistrictes')
-  );
+  const c = dom.comarca.value;
+  populateSelect(dom.comarca, state.catalog.comarques.map((x) => ({ value: x.codi, label: `${x.nom} (${x.centres})` })), c, t(state.lang, 'allComarques'));
+  const muns = c ? state.catalog.municipis.filter((m) => m.codiComarca === c) : state.catalog.municipis;
+  populateSelect(dom.municipi, muns.map((m) => ({ value: m.codi, label: `${m.nom} (${m.centres})` })), dom.municipi.value, t(state.lang, 'allMunicipis'));
+  const dists = state.catalog.districtesByMunicipi[dom.municipi.value] || [];
+  dom.districte.disabled = dists.length === 0;
+  populateSelect(dom.districte, dists.map((d) => ({ value: d.codi, label: `${d.nom} (${d.centres})` })), dom.districte.value, t(state.lang, 'allDistrictes'));
 }
 
 function buildQueryParams(includePagination) {
@@ -194,6 +172,7 @@ function renderResults() {
   dom.pagePrev.disabled = state.offset <= 0;
   dom.pageNext.disabled = state.offset + PAGE_SIZE >= state.total;
   if (dom.paginationBar) dom.paginationBar.hidden = state.total <= PAGE_SIZE;
+  syncUrlState(dom, state);
 }
 
 async function refreshData() {
@@ -228,12 +207,14 @@ async function openCentreModal(codiCentre, triggerEl) {
   dom.modalTitle.textContent = codiCentre;
   dom.modalSubtitle.textContent = '';
   dom.modalBody.textContent = t(state.lang, 'modalLoading');
+  if (dom.modalShare) dom.modalShare.textContent = t(state.lang, 'shareCentreBtn');
   dom.modalClose.focus();
-
   try {
     const res = await fetch(`/api/centres/${encodeURIComponent(codiCentre)}`);
+    state.pendingCentre = '';
     if (res.status === 404) {
       dom.modalBody.textContent = t(state.lang, 'modalNotFound');
+      syncUrlState(dom, state);
       return;
     }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -244,8 +225,11 @@ async function openCentreModal(codiCentre, triggerEl) {
       .filter(Boolean)
       .join(' · ');
     renderCentreDetailBody(dom.modalBody, data.item, state.lang);
+    syncUrlState(dom, state);
   } catch {
+    state.pendingCentre = '';
     dom.modalBody.textContent = t(state.lang, 'errorLoad');
+    syncUrlState(dom, state);
   }
 }
 
@@ -253,9 +237,9 @@ function closeCentreModal() {
   if (dom.modal.hidden) return;
   dom.modal.hidden = true;
   state.activeDetail = null;
-  if (state.lastTrigger && typeof state.lastTrigger.focus === 'function') {
-    state.lastTrigger.focus();
-  }
+  state.pendingCentre = '';
+  syncUrlState(dom, state);
+  if (state.lastTrigger && typeof state.lastTrigger.focus === 'function') state.lastTrigger.focus();
 }
 
 function syncStageChips() {
@@ -378,6 +362,15 @@ function bindEvents() {
     }
   });
 
+  if (dom.modalShare) {
+    dom.modalShare.addEventListener('click', async () => {
+      const code = state.activeDetail?.centre?.codiCentre || '';
+      if (!code || !(await copyTextToClipboard(buildCentreShareUrl(code, state.lang)))) return;
+      dom.modalShare.textContent = t(state.lang, 'shareCopied');
+      if (state.shareResetTimer) clearTimeout(state.shareResetTimer);
+      state.shareResetTimer = setTimeout(() => { dom.modalShare.textContent = t(state.lang, 'shareCentreBtn'); }, 2000);
+    });
+  }
   dom.modalClose.addEventListener('click', closeCentreModal);
   dom.modal.addEventListener('click', (event) => {
     if (event.target === dom.modal) closeCentreModal();
@@ -436,8 +429,11 @@ async function bootstrap() {
   } catch {
     // Territory dropdowns stay empty if directory fails to load.
   }
-
+  state.nivell = applyUrlFiltersToDom(dom, initialUrl, syncTerritorySelects);
+  syncNivellControl();
+  syncStageChips();
   await refreshData();
+  if (initialUrl.centre) await openCentreModal(initialUrl.centre, dom.modalClose);
   mapCtrl.invalidateSize();
 }
 
