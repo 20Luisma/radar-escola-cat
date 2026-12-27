@@ -8,7 +8,7 @@
 
 Aplicación web pública, open-source y gratuita (**0 cuentas obligatorias, 0 claves de API de pago**) para unificar en un solo mapa los **datos oficiales del curso `2026/2027` de centros educativos, preinscripción escolar (`I3`–`ESO`) y oferta/asignación de Bachillerato y FP en Catalunya**, cruzando fuentes abiertas de **Transparència Catalunya / Departament d'Educació** (CC BY 4.0).
 
-> **Estado actual:** MVP completo en local — dominio puro `2026/2027`, caché JSON atómica, cliente Socrata resiliente, API REST de solo lectura, servidor MCP remoto (`POST /mcp` + `server.json`) e interfaz web bilingüe **CA / ES** con **mapa Leaflet autohospedado**, filtros, radiografía territorial, ficha modal y tema claro/oscuro **WCAG 2.1 AA**.
+> **Estado actual:** en producción en **https://escola.creawebes.com** (MCP remoto en `https://escola.creawebes.com/mcp`) — dominio puro `2026/2027`, caché JSON atómica, cliente Socrata resiliente con single-flight coalescing, API REST de solo lectura, servidor MCP Streamable HTTP (`POST /mcp` + `server.json`) e interfaz web bilingüe **CA / ES** con **mapa Leaflet autohospedado**, filtros, radiografía territorial, ficha modal y tema claro/oscuro **WCAG 2.1 AA**.
 
 ## Arquitectura
 

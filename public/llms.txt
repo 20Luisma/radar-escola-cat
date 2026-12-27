@@ -4,7 +4,8 @@
 
 - Source Code (MIT): https://github.com/20Luisma/radar-escola-cat
 - MCP Registry Metadata: `server.json`
-- Planned Public URL: https://escola.creawebes.com
+- Public URL: https://escola.creawebes.com
+- Remote MCP Endpoint: https://escola.creawebes.com/mcp
 
 ## Public REST Endpoints (`2026/2027`, read-only)
 

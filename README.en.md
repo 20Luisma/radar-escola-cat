@@ -8,7 +8,7 @@
 
 Public, open-source, zero-cost web application (**no accounts, no paid API keys**) unifying **official `2026/2027` open data on schools, compulsory pre-enrollment (`I3`–`ESO`), and Baccalaureate/Vocational Training (FP) seat assignments across Catalonia**, powered by **Transparència Catalunya / Departament d'Educació** (CC BY 4.0).
 
-> **Current status:** full local MVP — pure `2026/2027` domain, atomic JSON disk cache, resilient Socrata client, read-only REST API, remote Streamable HTTP MCP server (`POST /mcp` + `server.json`), and bilingual **CA / ES** web UI featuring a **self-hosted Leaflet map**, filters, territory overview, detail modal, and light/dark **WCAG 2.1 AA** theme.
+> **Current status:** live in production at **https://escola.creawebes.com** (remote MCP at `https://escola.creawebes.com/mcp`) — pure `2026/2027` domain, atomic JSON disk cache, resilient Socrata client with single-flight coalescing, read-only REST API, Streamable HTTP MCP server (`POST /mcp` + `server.json`), and bilingual **CA / ES** web UI featuring a **self-hosted Leaflet map**, filters, territory overview, detail modal, and light/dark **WCAG 2.1 AA** theme.
 
 ## Architecture
 
