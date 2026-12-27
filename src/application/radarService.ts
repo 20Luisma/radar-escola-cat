@@ -31,6 +31,25 @@ export interface RadarDatasetMeta {
 
 const DEFAULT_LIMIT = 100;
 const MAX_LIMIT = 500;
+const MAX_ASSIGNACIONS_CACHE = 60;
+
+interface DirectoryMemo {
+  key: string;
+  centres: Centre[];
+  catalog: LocationCatalog;
+}
+
+interface AssignacionsMemoEntry {
+  key: string;
+  records: AssignacioRecord[];
+}
+
+function buildScopeKey(scope: SocrataScope): string {
+  if (scope.codiCentre) return `c:${scope.codiCentre}`;
+  if (scope.codiMunicipi) return `m:${scope.codiMunicipi}`;
+  if (scope.codiComarca) return `k:${scope.codiComarca}`;
+  return 'all';
+}
 
 function normalizeCentres(rows: readonly Record<string, unknown>[]): Centre[] {
   const result: Centre[] = [];
@@ -103,13 +122,52 @@ function clampPagination(offset?: number, limit?: number): { offset: number; lim
  * Application service orchestrating directory + pre-enrollment datasets for `2026/2027`.
  */
 export class RadarService {
+  private directoryMemo: DirectoryMemo | null = null;
+  private readonly assignacionsMemo = new Map<string, AssignacionsMemoEntry>();
+
   constructor(private readonly client: SocrataClient) {}
+
+  private getNormalizedDirectory(directory: {
+    rows: readonly Record<string, unknown>[];
+    meta: FetchMetadata;
+  }): { centres: Centre[]; catalog: LocationCatalog } {
+    const key = `${directory.meta.fetchedAt}|${directory.rows.length}`;
+    if (this.directoryMemo?.key === key) {
+      return this.directoryMemo;
+    }
+    const centres = normalizeCentres(directory.rows);
+    const catalog = buildLocationCatalog(centres);
+    this.directoryMemo = { key, centres, catalog };
+    return this.directoryMemo;
+  }
+
+  private getNormalizedAssignacions(
+    scope: SocrataScope,
+    obligatoria: { rows: readonly Record<string, unknown>[]; meta: FetchMetadata },
+    postObligatoria: { rows: readonly Record<string, unknown>[]; meta: FetchMetadata }
+  ): AssignacioRecord[] {
+    const scopeKey = buildScopeKey(scope);
+    const versionKey = `${obligatoria.meta.fetchedAt}|${obligatoria.rows.length}|${postObligatoria.meta.fetchedAt}|${postObligatoria.rows.length}`;
+    const cached = this.assignacionsMemo.get(scopeKey);
+    if (cached?.key === versionKey) {
+      return cached.records;
+    }
+    const records = normalizeAssignacions(obligatoria.rows, postObligatoria.rows);
+    if (!this.assignacionsMemo.has(scopeKey) && this.assignacionsMemo.size >= MAX_ASSIGNACIONS_CACHE) {
+      const oldestKey = this.assignacionsMemo.keys().next().value;
+      if (oldestKey !== undefined) {
+        this.assignacionsMemo.delete(oldestKey);
+      }
+    }
+    this.assignacionsMemo.set(scopeKey, { key: versionKey, records });
+    return records;
+  }
 
   async getLocations(): Promise<{ catalog: LocationCatalog; meta: FetchMetadata }> {
     const directory = await this.client.fetchCentresDirectory();
-    const centres = normalizeCentres(directory.rows);
+    const { catalog } = this.getNormalizedDirectory(directory);
     return {
-      catalog: buildLocationCatalog(centres),
+      catalog,
       meta: directory.meta
     };
   }
@@ -119,7 +177,7 @@ export class RadarService {
     meta: RadarDatasetMeta;
   }> {
     const directory = await this.client.fetchCentresDirectory();
-    const centres = normalizeCentres(directory.rows);
+    const { centres } = this.getNormalizedDirectory(directory);
     const scope = resolveScope(centres, filter);
 
     const [obligatoria, postObligatoria] = await Promise.all([
@@ -127,7 +185,7 @@ export class RadarService {
       this.client.fetchPostObligatoria(scope)
     ]);
 
-    const assignacions = normalizeAssignacions(obligatoria.rows, postObligatoria.rows);
+    const assignacions = this.getNormalizedAssignacions(scope, obligatoria, postObligatoria);
     const joined = joinCentresWithAssignacions(centres, assignacions, filter.etapa, filter.nivell);
     const filtered = filterCentresWithDemand(joined, filter);
 
@@ -165,7 +223,7 @@ export class RadarService {
       return { item: null, meta: directory.meta };
     }
 
-    const centres = normalizeCentres(directory.rows);
+    const { centres } = this.getNormalizedDirectory(directory);
     const centre = centres.find((entry) => entry.codiCentre === normalizedCode);
     if (!centre) {
       return { item: null, meta: directory.meta };
@@ -176,7 +234,7 @@ export class RadarService {
       this.client.fetchObligatoria(scope),
       this.client.fetchPostObligatoria(scope)
     ]);
-    const assignacions = normalizeAssignacions(obligatoria.rows, postObligatoria.rows);
+    const assignacions = this.getNormalizedAssignacions(scope, obligatoria, postObligatoria);
     const [item] = joinCentresWithAssignacions([centre], assignacions);
     return { item: item ?? null, meta: directory.meta };
   }

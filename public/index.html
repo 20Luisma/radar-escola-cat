@@ -9,6 +9,33 @@
       name="description"
       content="Visor independent i open-source de centres educatius, preinscripció escolar (I3-ESO) i FP a Catalunya amb dades oficials del curs 2026/2027 (CC BY 4.0)."
     />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href="https://escola.creawebes.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ca_ES" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:site_name" content="Radar Escola CAT" />
+    <meta property="og:title" content="Radar Escola CAT — Places i preinscripció escolar 2026/2027" />
+    <meta
+      property="og:description"
+      content="Consulta oferta oficial, assignacions en 1a opció i places lliures curs per curs a Catalunya (I3–ESO, Batxillerat i FP). Sense comptes ni rànquings."
+    />
+    <meta property="og:url" content="https://escola.creawebes.com/" />
+    <meta property="og:image" content="https://escola.creawebes.com/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Radar Escola CAT — Dades oficials de places i preinscripció escolar 2026/2027 a Catalunya"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Radar Escola CAT — Places i preinscripció escolar 2026/2027" />
+    <meta
+      name="twitter:description"
+      content="Consulta oferta oficial, assignacions en 1a opció i places lliures curs per curs a Catalunya. Sense comptes ni rànquings."
+    />
+    <meta name="twitter:image" content="https://escola.creawebes.com/og-image.png" />
     <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
     <link rel="stylesheet" href="/css/tokens.css" />
     <link rel="stylesheet" href="/css/styles.css" />
@@ -268,9 +295,14 @@
             <h2 id="modal-title"></h2>
             <p id="modal-subtitle" class="modal-subtitle"></p>
           </div>
-          <button id="modal-close" class="btn btn-pill" type="button" aria-label="Tanca la fitxa">
-            Tanca
-          </button>
+          <div class="modal-header-actions">
+            <button id="modal-share" class="btn btn-pill" type="button" data-i18n="shareCentreBtn">
+              Copia enllaç
+            </button>
+            <button id="modal-close" class="btn btn-pill" type="button" aria-label="Tanca la fitxa">
+              Tanca
+            </button>
+          </div>
         </div>
         <div id="modal-body"></div>
       </div>

@@ -336,13 +336,22 @@
 
 .detail-item a { color: var(--brand-primary); font-weight: 600; word-break: break-word; }
 
+.modal-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .table-wrap {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
 }
 
-.assign-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.assign-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.82rem; }
 .assign-table th, .assign-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-subtle); text-align: left; }
 .assign-table th { background: var(--bg-surface-muted); color: var(--text-secondary); font-weight: 700; white-space: nowrap; }
 .assign-table tbody tr:last-child td { border-bottom: 0; }
@@ -355,4 +364,5 @@
   .workspace { grid-template-columns: 1fr; }
   .field-search { grid-column: auto; }
   .map-canvas { min-height: 360px; }
+  .site-footer { padding-bottom: 76px; }
 }
