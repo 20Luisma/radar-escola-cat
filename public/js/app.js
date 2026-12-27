@@ -30,6 +30,7 @@ const state = {
   theme: readStorage('radar-escola-theme', 'light') === 'dark' ? 'dark' : 'light',
   mode: 'live',
   catalog: null,
+  nivell: '',
   offset: 0,
   total: 0,
   lastItems: [],
@@ -129,6 +130,7 @@ function buildQueryParams(includePagination) {
     const val = input.value.trim();
     if (val) params.set(key, val);
   }
+  if (state.nivell) params.set('nivell', state.nivell);
   if (includePagination) {
     params.set('limit', String(PAGE_SIZE));
     params.set('offset', String(state.offset));
@@ -228,7 +230,8 @@ function syncStageChips() {
   const activeStage = dom.etapa.value;
   for (const chip of dom.stageChips.querySelectorAll('button[data-stage]')) {
     const stage = chip.getAttribute('data-stage') || '';
-    chip.setAttribute('aria-pressed', String(stage === activeStage));
+    const nivell = chip.getAttribute('data-nivell') || '';
+    chip.setAttribute('aria-pressed', String(stage === activeStage && nivell === state.nivell));
   }
 }
 
@@ -269,7 +272,10 @@ function bindEvents() {
 
   for (const control of [dom.districte, dom.etapa, dom.naturalesa, dom.demanda]) {
     control.addEventListener('change', () => {
-      if (control === dom.etapa) syncStageChips();
+      if (control === dom.etapa) {
+        state.nivell = '';
+        syncStageChips();
+      }
       state.offset = 0;
       void refreshData();
     });
@@ -280,6 +286,7 @@ function bindEvents() {
       const btn = event.target instanceof Element ? event.target.closest('button[data-stage]') : null;
       if (!btn) return;
       dom.etapa.value = btn.getAttribute('data-stage') || '';
+      state.nivell = btn.getAttribute('data-nivell') || '';
       syncStageChips();
       state.offset = 0;
       void refreshData();
@@ -302,6 +309,7 @@ function bindEvents() {
 
   dom.reset.addEventListener('click', () => {
     dom.form.reset();
+    state.nivell = '';
     syncTerritorySelects();
     syncStageChips();
     state.offset = 0;

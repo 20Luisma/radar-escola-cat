@@ -19,10 +19,19 @@ test.describe('Radar Escola CAT Interactive UI E2E', () => {
     await expect(page.locator('#centres-list .centre-card')).toHaveCount(8);
     await expect(page.locator('#radiografia-kpis .kpi-card').first()).toContainText('8');
     await expect(page.locator('#radiografia-kpis')).not.toContainText('%%');
+    await expect(page.locator('#guide-link')).toBeVisible();
     await expect(page.locator('#guide-card')).toBeVisible();
     await expect(page.locator('#guide-card')).toContainText('kvmv-ahh4');
     await expect(page.locator('#guide-card')).toContainText('99md-r3rq');
     await expect(page.locator('#guide-card')).toContainText('wjaf-jxmt');
+    const workspaceBox = await page.locator('.workspace').boundingBox();
+    const guideBox = await page.locator('#guide-card').boundingBox();
+    expect(workspaceBox).not.toBeNull();
+    expect(guideBox).not.toBeNull();
+    expect((guideBox?.y ?? 0) > (workspaceBox?.y ?? 0)).toBe(true);
+    await expect(page.locator('#centres-list .centre-card').first()).toContainText('Places preinscripció');
+    await expect(page.locator('#centres-list .centre-card').first()).toContainText('Assignades');
+    await expect(page.locator('#centres-list .centre-card').first()).toContainText('Lliures');
     await expect(page.locator('#map-status')).toContainText('8 de 8');
     await expect(page.locator('#map .leaflet-interactive')).toHaveCount(8);
     expect(pageErrors).toEqual([]);
@@ -55,10 +64,10 @@ test.describe('Radar Escola CAT Interactive UI E2E', () => {
     await expect(page.locator('#centres-list .centre-card h3')).toHaveText("Institut Eugeni d'Ors");
 
     await page.locator('#filters-reset').click();
-    const i3Chip = page.locator('#stage-chips button[data-stage="i3"]');
-    await i3Chip.click();
-    await expect(i3Chip).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#filter-etapa')).toHaveValue('i3');
+    const eso1Chip = page.locator('#stage-chips button[data-stage="eso"][data-nivell="1"]');
+    await eso1Chip.click();
+    await expect(eso1Chip).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#filter-etapa')).toHaveValue('eso');
     await expect(page.locator('#radiografia-kpis')).not.toContainText('%%');
   });
 

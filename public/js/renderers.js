@@ -154,9 +154,18 @@ export function renderCentresList(container, items, lang, handlers) {
     card.appendChild(track);
 
     const metrics = el('div', 'centre-metrics');
-    metrics.appendChild(el('span', null, `${t(lang, 'offeredLabel')}: ${formatNum(summary.placesOfertades, lang)}`));
-    metrics.appendChild(el('span', null, `${t(lang, 'firstChoiceLabel')}: ${formatNum(summary.assignacions1aOpcio, lang)}`));
-    metrics.appendChild(el('span', null, `${t(lang, 'vacantsLabel')}: ${formatNum(summary.placesVacantsEstimades, lang)}`));
+    metrics.appendChild(el('span', null, `${t(lang, 'offeredPreLabel')}: ${formatNum(summary.placesOfertades, lang)}`));
+    metrics.appendChild(
+      el(
+        'span',
+        null,
+        t(lang, 'assignedInline', {
+          total: formatNum(summary.assignacionsTotal, lang),
+          first: formatNum(summary.assignacions1aOpcio, lang)
+        })
+      )
+    );
+    metrics.appendChild(el('span', null, `${t(lang, 'freeSeatsLabel')}: ${formatNum(summary.placesVacantsEstimades, lang)}`));
     card.appendChild(metrics);
 
     const actions = el('div', 'centre-actions');

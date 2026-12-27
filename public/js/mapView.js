@@ -1,4 +1,4 @@
-import { demandLabel, t } from './i18n.js';
+import { t } from './i18n.js';
 
 const CATALONIA_CENTER = [41.72, 1.82];
 const CATALONIA_ZOOM = 8;
@@ -9,6 +9,23 @@ const PIN_COLORS = {
   baixa: '#16a34a',
   sense_oferta: '#64748b'
 };
+
+function medianOf(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+}
+
+function computeFocusBounds(coords) {
+  if (coords.length < 4) return coords;
+  const medLat = medianOf(coords.map((pt) => pt[0]));
+  const medLon = medianOf(coords.map((pt) => pt[1]));
+  const distances = coords.map((pt) => Math.hypot(pt[0] - medLat, pt[1] - medLon));
+  const mad = medianOf(distances);
+  const threshold = Math.max(0.08, mad * 5);
+  const inliers = coords.filter((pt, idx) => distances[idx] <= threshold);
+  return inliers.length >= 2 ? inliers : coords;
+}
 
 function buildPopupElement(item, lang, onSelectDetail) {
   const { centre, summary } = item;
@@ -28,8 +45,11 @@ function buildPopupElement(item, lang, onSelectDetail) {
 
   const metrics = document.createElement('div');
   metrics.className = 'popup-meta';
-  const ratioText = summary.ratio1aOpcioPct !== null ? ` (${summary.ratio1aOpcioPct}%)` : '';
-  metrics.textContent = `${t(lang, 'firstChoiceLabel')}: ${summary.assignacions1aOpcio} / ${summary.placesOfertades}${ratioText} · ${demandLabel(lang, summary.demandaNivell)}`;
+  const assignedText = t(lang, 'assignedInline', {
+    total: summary.assignacionsTotal,
+    first: summary.assignacions1aOpcio
+  });
+  metrics.textContent = `${t(lang, 'offeredPreLabel')}: ${summary.placesOfertades} · ${assignedText} · ${t(lang, 'freeSeatsLabel')}: ${summary.placesVacantsEstimades}`;
   box.appendChild(metrics);
 
   const button = document.createElement('button');
@@ -109,7 +129,7 @@ export function createMapController(containerId) {
     }
 
     if (bounds.length > 0) {
-      map.fitBounds(bounds, { maxZoom: 14, padding: [28, 28] });
+      map.fitBounds(computeFocusBounds(bounds), { maxZoom: 14, padding: [28, 28] });
     } else {
       map.setView(CATALONIA_CENTER, CATALONIA_ZOOM);
     }
