@@ -83,6 +83,7 @@ export class SocrataClient {
   private readonly fetchImpl: typeof fetch;
   private readonly retryDelayMs: number;
   private readonly cacheTtlMs: number | undefined;
+  private readonly inFlight = new Map<string, Promise<SocrataFetchResult>>();
 
   constructor(deps: SocrataClientDeps) {
     this.config = deps.config;
@@ -168,42 +169,52 @@ export class SocrataClient {
       };
     }
 
+    const pending = this.inFlight.get(cacheKey);
+    if (pending) return pending;
+
     const url = `${SOCRATA_BASE_URL}/${options.datasetId}.json?${new URLSearchParams(params).toString()}`;
-    try {
-      const rows = await this.fetchWithSingleRetry(url);
-      const savedAt = await this.cache.set(cacheKey, rows);
-      return {
-        rows,
-        meta: {
-          datasetId: options.datasetId,
-          source: 'live',
-          fetchedAt: savedAt,
-          stale: false
+    const requestPromise = (async (): Promise<SocrataFetchResult> => {
+      try {
+        const rows = await this.fetchWithSingleRetry(url);
+        const savedAt = await this.cache.set(cacheKey, rows);
+        return {
+          rows,
+          meta: {
+            datasetId: options.datasetId,
+            source: 'live',
+            fetchedAt: savedAt,
+            stale: false
+          }
+        };
+      } catch (err) {
+        const errorMsg = err instanceof Error ? err.message : String(err);
+        if (cached.status === 'stale') {
+          this.logger.warn('socrata_stale_fallback', {
+            datasetId: options.datasetId,
+            error: errorMsg
+          });
+          return {
+            rows: cached.data,
+            meta: {
+              datasetId: options.datasetId,
+              source: 'stale_cache',
+              fetchedAt: cached.savedAt,
+              stale: true
+            }
+          };
         }
-      };
-    } catch (err) {
-      const errorMsg = err instanceof Error ? err.message : String(err);
-      if (cached.status === 'stale') {
-        this.logger.warn('socrata_stale_fallback', {
+        this.logger.error('socrata_fetch_failed', {
           datasetId: options.datasetId,
           error: errorMsg
         });
-        return {
-          rows: cached.data,
-          meta: {
-            datasetId: options.datasetId,
-            source: 'stale_cache',
-            fetchedAt: cached.savedAt,
-            stale: true
-          }
-        };
+        throw err;
       }
-      this.logger.error('socrata_fetch_failed', {
-        datasetId: options.datasetId,
-        error: errorMsg
-      });
-      throw err;
-    }
+    })().finally(() => {
+      this.inFlight.delete(cacheKey);
+    });
+
+    this.inFlight.set(cacheKey, requestPromise);
+    return requestPromise;
   }
 
   private async fetchWithSingleRetry(url: string): Promise<RawSocrataRow[]> {

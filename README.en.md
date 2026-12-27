@@ -72,6 +72,16 @@ npm run typecheck && npm run test:coverage && npm run build && npm run test:e2e 
 
 Environment variables are documented in [`.env.example`](.env.example). Architecture decisions live in [`docs/adr/`](docs/adr/).
 
+## VPS deployment (Nginx + PM2 + Certbot)
+
+Copy [`.env.deploy.example`](.env.deploy.example) to `.env.deploy` (gitignored, `chmod 600`), install [`deploy/nginx-radar-escola-cat.conf.template`](deploy/nginx-radar-escola-cat.conf.template), and validate with:
+
+```bash
+./bin/deploy.sh --dry-run
+```
+
+Deploy once validated locally: `./bin/deploy.sh` (runs local pre-flight, syncs `dist/` and `public/`, restarts PM2/`systemd`, and verifies HTTP 200 on `/api/health`, `/`, `/llms.txt`, `/api/locations`, and `POST /mcp`).
+
 ## Legal notice
 
 Radar Escola CAT is an independent, unofficial open-source project (CREAWEBES · MIT License). It does not rank schools or replace official pre-enrollment channels from the Departament d'Educació. Data is shown as published by Generalitat de Catalunya (CC BY 4.0); CREAWEBES is not responsible for errors, omissions, or delays in upstream sources.
