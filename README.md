@@ -72,6 +72,16 @@ npm run typecheck && npm run test:coverage && npm run build && npm run test:e2e 
 
 Variables de entorno documentadas en [`.env.example`](.env.example). Decisiones técnicas en [`docs/adr/`](docs/adr/).
 
+## Despliegue en VPS (Nginx + PM2 + Certbot)
+
+Copia [`.env.deploy.example`](.env.deploy.example) a `.env.deploy` (ignorado por Git, `chmod 600`), instala la plantilla [`deploy/nginx-radar-escola-cat.conf.template`](deploy/nginx-radar-escola-cat.conf.template) y valida con:
+
+```bash
+./bin/deploy.sh --dry-run
+```
+
+Para desplegar tras validar en local: `./bin/deploy.sh` (ejecuta pre-flight, sincroniza `dist/` y `public/`, reinicia PM2/`systemd` y comprueba HTTP 200 en `/api/health`, `/`, `/llms.txt`, `/api/locations` y `POST /mcp`).
+
 ## Aviso legal
 
 Radar Escola CAT es un visor independiente y open-source (CREAWEBES · licencia MIT). No elabora rankings de centros educativos ni sustituye los canales oficiales de preinscripción del Departament d'Educació. Los datos se muestran tal cual los publica la Generalitat de Catalunya (CC BY 4.0); CREAWEBES no se responsabiliza de erratas, omisiones o retrasos en las fuentes de origen.

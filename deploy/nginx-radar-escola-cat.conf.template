@@ -1,0 +1,28 @@
+# Plantilla Nginx para Radar Escola CAT (escola.creawebes.com)
+# 1. Copia este archivo a /etc/nginx/sites-available/radar-escola-cat
+# 2. Enlaza en /etc/nginx/sites-enabled/radar-escola-cat
+# 3. Valida y recarga: sudo nginx -t && sudo systemctl reload nginx
+# 4. Activa HTTPS con Certbot: sudo certbot --nginx -d escola.creawebes.com
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name escola.creawebes.com;
+
+    client_max_body_size 64k;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    location / {
+        proxy_pass http://127.0.0.1:4192;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+        proxy_connect_timeout 10s;
+    }
+}

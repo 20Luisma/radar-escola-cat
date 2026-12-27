@@ -128,4 +128,30 @@ describe('SocrataClient', () => {
     await expect(client.fetchCentresDirectory()).rejects.toThrow('Socrata HTTP 404');
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+  it('coalesces concurrent cold requests over the same cache key into a single fetch', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(
+      () =>
+        new Promise((resolve) =>
+          setTimeout(
+            () =>
+              resolve(
+                new Response(JSON.stringify([{ codi_centre: '08005771' }]), {
+                  status: 200,
+                  headers: { 'Content-Type': 'application/json' }
+                })
+              ),
+            30
+          )
+        )
+    );
+    const { client } = await setupClient({ fetchImpl: fetchMock });
+    const [first, second] = await Promise.all([
+      client.fetchCentresDirectory(),
+      client.fetchCentresDirectory()
+    ]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(first).toEqual(second);
+    expect(first.meta.source).toBe('live');
+  });
 });
