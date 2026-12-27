@@ -107,7 +107,6 @@ export const MESSAGES = {
     detailTableNote:
       'Nota: per ampliació excepcional de ràtio/NEE les assignacions poden superar l’oferta publicada. En FP, «2a volta» és la 2a tanda d’assignació i no se suma a «Assign.».',
     detailNoRecords: 'Aquest centre no té registres de preinscripció en els datasets 2026/2027 seleccionats.',
-    reportErrorLink: 'Has trobat una errata?',
     colEtapa: 'Etapa',
     colEnsenyament: 'Ensenyament',
     colNivell: 'Nivell / Torn',
@@ -154,7 +153,7 @@ export const MESSAGES = {
     healthChecking: 'Verificando servicio...',
     healthActive: 'Servicio activo ({mode})',
     healthUnavailable: 'Servicio no disponible',
-    langToggleLabel: 'CA',
+    langToggleLabel: 'CAT',
     langToggleAria: 'Cambiar idioma a catalán',
     themeDarkLabel: 'Oscuro',
     themeDarkAria: 'Activar el tema oscuro',
@@ -255,7 +254,6 @@ export const MESSAGES = {
     detailTableNote:
       'Nota: por ampliación excepcional de ratio/NEE las asignaciones pueden superar la oferta publicada. En FP, «2.ª vuelta» es la 2.ª tanda de asignación y no se suma a «Asign.».',
     detailNoRecords: 'Este centro no tiene registros de preinscripción en los conjuntos de datos 2026/2027 seleccionados.',
-    reportErrorLink: '¿Encontraste una errata?',
     colEtapa: 'Etapa',
     colEnsenyament: 'Enseñanza',
     colNivell: 'Nivel / Turno',

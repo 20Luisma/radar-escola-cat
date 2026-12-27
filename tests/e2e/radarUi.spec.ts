@@ -153,11 +153,8 @@ test.describe('Radar Escola CAT Interactive UI E2E', () => {
     await expect(page.locator('#filters-heading')).toContainText('Filtra centros y oferta 2026/2027');
     await expect(page.locator('#guide-card')).toContainText('Qué hace Radar Escola CAT');
     await expect(page.locator('.site-footer')).toContainText('no se responsabiliza');
-    await expect(page.locator('#report-error-link')).toHaveAttribute(
-      'href',
-      'https://github.com/20Luisma/radar-escola-cat/issues/new'
-    );
-    await expect(page.locator('#report-error-link')).toHaveText('¿Encontraste una errata?');
+    await expect(page.locator('#lang-toggle')).toHaveText('CAT');
+    await expect(page.locator('#report-error-link')).toHaveCount(0);
 
     await page.locator('#theme-toggle').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
