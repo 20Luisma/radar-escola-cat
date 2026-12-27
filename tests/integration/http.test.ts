@@ -51,6 +51,11 @@ describe('HTTP bootstrap server', () => {
     const home = await fetch(`${baseUrl}/`);
     expect(home.status).toBe(200);
     expect(home.headers.get('content-type')).toContain('text/html');
+    expect(home.headers.get('cache-control')).toContain('max-age=300');
+
+    const fav = await fetch(`${baseUrl}/favicon.svg`);
+    expect(fav.status).toBe(200);
+    expect(fav.headers.get('cache-control')).toContain('max-age=3600');
 
     const llms = await fetch(`${baseUrl}/llms.txt`);
     expect(llms.status).toBe(200);

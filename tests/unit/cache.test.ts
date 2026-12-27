@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -54,5 +54,27 @@ describe('AtomicDiskCache', () => {
     const invalidEnvelopeKey = cache.buildKey('invalid', { id: '2' });
     await writeFile(path.join(dir, `${invalidEnvelopeKey}.json`), JSON.stringify({ savedAt: 'bad', data: [] }), 'utf8');
     expect(await cache.get(invalidEnvelopeKey)).toEqual({ status: 'miss' });
+  });
+
+  it('serves hot entries from RAM without re-reading disk and updates coherently on set', async () => {
+    const dir = await makeTempDir();
+    const cache = new AtomicDiskCache(dir, 10_000);
+    const key = cache.buildKey('hot', { scope: 'all' });
+
+    await cache.set(key, [{ id: 1 }]);
+    await unlink(path.join(dir, `${key}.json`));
+
+    const memHit = await cache.get<Array<{ id: number }>>(key, 10_000);
+    expect(memHit.status).toBe('fresh');
+    if (memHit.status === 'fresh') {
+      expect(memHit.data[0]?.id).toBe(1);
+    }
+
+    await cache.set(key, [{ id: 2 }]);
+    const updatedHit = await cache.get<Array<{ id: number }>>(key, 10_000);
+    expect(updatedHit.status).toBe('fresh');
+    if (updatedHit.status === 'fresh') {
+      expect(updatedHit.data[0]?.id).toBe(2);
+    }
   });
 });
