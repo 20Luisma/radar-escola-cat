@@ -1,7 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.20Luisma/radar-escola-cat",
+  "title": "Radar Escola CAT",
   "description": "Official 2026/2027 Catalonia school & pre-enrollment open data (CC BY 4.0).",
+  "websiteUrl": "https://escola.creawebes.com",
   "version": "0.1.0",
   "repository": {
     "url": "https://github.com/20Luisma/radar-escola-cat",
