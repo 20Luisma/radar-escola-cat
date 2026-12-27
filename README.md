@@ -8,7 +8,7 @@
 
 Aplicación web pública, open-source y gratuita (**0 cuentas obligatorias, 0 claves de API de pago**) para unificar en un solo mapa los **datos oficiales del curso `2026/2027` de centros educativos, preinscripción escolar (`I3`–`ESO`) y oferta/asignación de Bachillerato y FP en Catalunya**, cruzando fuentes abiertas de **Transparència Catalunya / Departament d'Educació** (CC BY 4.0).
 
-> **Estado actual:** en producción en **https://escola.creawebes.com** (MCP remoto en `https://escola.creawebes.com/mcp`) — dominio puro `2026/2027`, caché JSON atómica, cliente Socrata resiliente con single-flight coalescing, API REST de solo lectura, servidor MCP Streamable HTTP (`POST /mcp` + `server.json`) e interfaz web bilingüe **CA / ES** con **mapa Leaflet autohospedado**, filtros, radiografía territorial, ficha modal y tema claro/oscuro **WCAG 2.1 AA**.
+> **Estado actual:** en producción en **https://escola.creawebes.com** (MCP remoto en `https://escola.creawebes.com/mcp`, publicado como `active` en el [Official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=radar-escola-cat) bajo `io.github.20Luisma/radar-escola-cat@0.1.0`) — dominio puro `2026/2027`, caché JSON atómica, cliente Socrata resiliente con single-flight coalescing, API REST de solo lectura, servidor MCP Streamable HTTP (`POST /mcp` + `server.json`) e interfaz web bilingüe **CA / ES** con **mapa Leaflet autohospedado**, filtros, radiografía territorial, ficha modal y tema claro/oscuro **WCAG 2.1 AA**.
 
 ## Arquitectura
 
@@ -45,7 +45,7 @@ flowchart LR
 - `GET /api/centres` — Búsqueda filtrada y paginada en orden alfabético (`comarca`, `municipi`, `districte`, `naturalesa`, `etapa`, `nivell`, `demanda`, `q`, `bbox`, `limit`, `offset`).
 - `GET /api/centres/:codi` — Detalle y registros de asignación por `codi_centre`.
 - `GET /api/radiografia` — Agregados objetivos por etapa y nivel de demanda.
-- `POST /mcp` — Servidor MCP Streamable HTTP (JSON-RPC 2.0) con 4 herramientas de solo lectura: `list_locations`, `search_centres`, `get_centre_detail` y `get_territory_radiografia`. Metadatos para registro en [`server.json`](server.json).
+- `POST /mcp` — Servidor MCP Streamable HTTP (JSON-RPC 2.0, CORS habilitado) con 4 herramientas de solo lectura: `list_locations`, `search_centres`, `get_centre_detail` y `get_territory_radiografia`. Publicado en el [Official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=radar-escola-cat) como `io.github.20Luisma/radar-escola-cat@0.1.0` ([`server.json`](server.json)).
 - `GET /llms.txt` — Resumen legible por máquinas para agentes de IA y buscadores.
 
 ## Fuentes oficiales verificadas (`2026/2027`, CC BY 4.0)
