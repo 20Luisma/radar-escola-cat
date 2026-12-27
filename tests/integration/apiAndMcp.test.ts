@@ -121,6 +121,9 @@ describe('MCP HTTP integration', () => {
     const optRes = await fetch(`${baseUrl}/mcp`, { method: 'OPTIONS' });
     expect(optRes.status).toBe(204);
     expect(optRes.headers.get('allow')).toBe('POST, OPTIONS');
+    expect(optRes.headers.get('access-control-allow-origin')).toBe('*');
+    expect(optRes.headers.get('access-control-allow-methods')).toBe('POST, OPTIONS');
+    expect(optRes.headers.get('access-control-allow-headers')).toContain('MCP-Protocol-Version');
 
     const getRes = await fetch(`${baseUrl}/mcp`);
     expect(getRes.status).toBe(405);
@@ -131,6 +134,7 @@ describe('MCP HTTP integration', () => {
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })
     });
     expect(initRes.status).toBe(200);
+    expect(initRes.headers.get('access-control-allow-origin')).toBe('*');
 
     const notifRes = await fetch(`${baseUrl}/mcp`, {
       method: 'POST',

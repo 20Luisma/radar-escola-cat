@@ -64,6 +64,16 @@ function applySecurityHeaders(res: ServerResponse): void {
   );
 }
 
+function applyMcpCorsHeaders(res: ServerResponse): void {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader(
+    'Access-Control-Allow-Headers',
+    'Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version'
+  );
+  res.setHeader('Access-Control-Max-Age', '86400');
+}
+
 function sendJson(
   res: ServerResponse,
   statusCode: number,
@@ -141,6 +151,7 @@ async function handleMcpRequest(
   res: ServerResponse,
   deps: ResolvedHttpServerDeps
 ): Promise<void> {
+  applyMcpCorsHeaders(res);
   const method = req.method ?? 'GET';
   if (method === 'OPTIONS') {
     applySecurityHeaders(res);
