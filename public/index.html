@@ -32,6 +32,9 @@
           <span id="health-status" class="status-pill notranslate" translate="no" aria-live="polite">
             Verificant servei...
           </span>
+          <a id="guide-link" class="btn btn-pill" href="#guide-card" data-i18n="guideNavBtn">
+            Com funciona?
+          </a>
           <button
             id="lang-toggle"
             class="btn btn-pill"
@@ -53,45 +56,6 @@
     </header>
 
     <main id="main-content" class="container">
-      <details id="guide-card" class="card guide-card" open>
-        <summary class="guide-summary" data-i18n="guideTitle">
-          Què fa Radar Escola CAT i com llegir les dades 2026/2027
-        </summary>
-        <div class="guide-grid">
-          <div class="guide-pillar">
-            <h2 data-i18n="guideWhatTitle">Què fa aquesta app</h2>
-            <p data-i18n="guideWhatBody">
-              Unifica en un sol mapa tres datasets oficials en viu del curs 2026/2027 de la Generalitat
-              de Catalunya (CC BY 4.0) per a portes obertes i preinscripció. Sense comptes, sense
-              rastreig i sense rànquings de centres.
-            </p>
-          </div>
-          <div class="guide-pillar">
-            <h2 data-i18n="guideThermoTitle">Com llegir el termòmetre</h2>
-            <p data-i18n="guideThermoBody">
-              Compara assignacions en 1a opció respecte a places ofertades (≥ 90% alta, 60–89%
-              moderada, &lt; 60% baixa). Tria una etapa concreta (I3, Primària, ESO, CFPS...) per
-              evitar sumar nivells diferents alhora.
-            </p>
-          </div>
-          <div class="guide-pillar">
-            <h2 data-i18n="guideNoOfferTitle">Per què surt «Sense oferta inicial»</h2>
-            <p data-i18n="guideNoOfferBody">
-              El directori oficial inclou també llars d’infants (0–3), escoles de música/idiomes i
-              centres sense places al dataset de preinscripció seleccionat; aquests apareixen en gris
-              sense penalització.
-            </p>
-          </div>
-        </div>
-        <p class="guide-sources">
-          <span data-i18n="guideSourcesLabel">Fonts oficials:</span>
-          <a href="https://analisi.transparenciacatalunya.cat/d/kvmv-ahh4" target="_blank" rel="noopener noreferrer">kvmv-ahh4 (Directori)</a>
-          <a href="https://analisi.transparenciacatalunya.cat/d/99md-r3rq" target="_blank" rel="noopener noreferrer">99md-r3rq (I3–ESO)</a>
-          <a href="https://analisi.transparenciacatalunya.cat/d/wjaf-jxmt" target="_blank" rel="noopener noreferrer">wjaf-jxmt (Batxillerat/FP)</a>
-          <a href="/llms.txt">llms.txt</a>
-        </p>
-      </details>
-
       <section class="card" aria-labelledby="filters-heading">
         <div class="filters-header">
           <h2 id="filters-heading" data-i18n="filtersHeading">Filtra centres i oferta 2026/2027</h2>
@@ -101,13 +65,13 @@
         </div>
 
         <div id="stage-chips" class="stage-chips" role="group" aria-label="Accés ràpid per etapa">
-          <button class="chip" type="button" data-stage="" aria-pressed="true">Totes</button>
-          <button class="chip" type="button" data-stage="i3" aria-pressed="false">I3 (Infantil 1r)</button>
-          <button class="chip" type="button" data-stage="primaria" aria-pressed="false">Primària</button>
-          <button class="chip" type="button" data-stage="eso" aria-pressed="false">ESO</button>
-          <button class="chip" type="button" data-stage="batxillerat" aria-pressed="false">Batxillerat</button>
-          <button class="chip" type="button" data-stage="cfpm" aria-pressed="false">FP Grau Mitjà (CFPM)</button>
-          <button class="chip" type="button" data-stage="cfps" aria-pressed="false">FP Grau Superior (CFPS)</button>
+          <button class="chip" type="button" data-stage="" data-chip-key="chipAll" aria-pressed="true">Totes</button>
+          <button class="chip" type="button" data-stage="i3" data-chip-key="chipI3" aria-pressed="false">I3 (3 anys)</button>
+          <button class="chip" type="button" data-stage="eso" data-nivell="1" data-chip-key="chipEso1" aria-pressed="false">1r ESO</button>
+          <button class="chip" type="button" data-stage="batxillerat" data-nivell="1" data-chip-key="chipBatx1" aria-pressed="false">1r Batxillerat</button>
+          <button class="chip" type="button" data-stage="cfpm" data-nivell="1" data-chip-key="chipCfpm1" aria-pressed="false">1r CFPM</button>
+          <button class="chip" type="button" data-stage="cfps" data-nivell="1" data-chip-key="chipCfps1" aria-pressed="false">1r CFPS</button>
+          <button class="chip" type="button" data-stage="primaria" data-chip-key="chipPrimaria" aria-pressed="false">Primària (canvis)</button>
         </div>
 
         <form id="filters-form" class="filters-grid" autocomplete="off">
@@ -226,6 +190,45 @@
             <button id="page-next" class="btn" type="button" data-i18n="nextPage">Següent</button>
           </nav>
         </article>
+      </section>
+
+      <section id="guide-card" class="card guide-card" aria-labelledby="guide-heading">
+        <h2 id="guide-heading" data-i18n="guideTitle">
+          Què fa Radar Escola CAT i com llegir les dades 2026/2027
+        </h2>
+        <div class="guide-grid">
+          <div class="guide-pillar">
+            <h3 data-i18n="guideWhatTitle">Què fa aquesta app</h3>
+            <p data-i18n="guideWhatBody">
+              Unifica en un sol mapa tres datasets oficials en viu del curs 2026/2027 de la Generalitat
+              de Catalunya (CC BY 4.0) per a portes obertes i preinscripció. Sense comptes, sense
+              rastreig i sense rànquings de centres.
+            </p>
+          </div>
+          <div class="guide-pillar">
+            <h3 data-i18n="guideThermoTitle">Places, assignades i lliures</h3>
+            <p data-i18n="guideThermoBody">
+              A cada targeta es compleix Places = Assignades + Lliures. En cursos d’entrada (I3, 1r ESO,
+              1r FP) surt tota l’oferta; a Primària només apareixen les places sobrants per a canvis de
+              centre (per això hi ha xifres petites).
+            </p>
+          </div>
+          <div class="guide-pillar">
+            <h3 data-i18n="guideNoOfferTitle">Sense oferta inicial i coordenades</h3>
+            <p data-i18n="guideNoOfferBody">
+              El directori inclou també llars d’infants (0–3), escoles de música/idiomes i centres sense
+              places en aquest procés (en gris). Algunes coordenades del dataset oficial poden tenir
+              errates d’origen; el mapa centra el zoom automàticament al barri.
+            </p>
+          </div>
+        </div>
+        <p class="guide-sources">
+          <span data-i18n="guideSourcesLabel">Fonts oficials:</span>
+          <a href="https://analisi.transparenciacatalunya.cat/d/kvmv-ahh4" target="_blank" rel="noopener noreferrer">kvmv-ahh4 (Directori)</a>
+          <a href="https://analisi.transparenciacatalunya.cat/d/99md-r3rq" target="_blank" rel="noopener noreferrer">99md-r3rq (I3–ESO)</a>
+          <a href="https://analisi.transparenciacatalunya.cat/d/wjaf-jxmt" target="_blank" rel="noopener noreferrer">wjaf-jxmt (Batxillerat/FP)</a>
+          <a href="/llms.txt">llms.txt</a>
+        </p>
       </section>
     </main>
 

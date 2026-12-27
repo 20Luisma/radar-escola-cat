@@ -40,18 +40,25 @@ export const MESSAGES = {
     kpiOccupancy: 'Ocupació total',
     kpiOccupancyNote: '{total} assignacions totals',
     guideTitle: 'Què fa Radar Escola CAT i com llegir les dades 2026/2027',
+    guideNavBtn: 'Com funciona?',
     guideWhatTitle: 'Què fa aquesta app',
     guideWhatBody:
       'Unifica en un sol mapa tres datasets oficials en viu del curs 2026/2027 de la Generalitat de Catalunya (CC BY 4.0) per a portes obertes i preinscripció. Sense comptes, sense rastreig i sense rànquings de centres.',
-    guideThermoTitle: 'Com llegir el termòmetre',
+    guideThermoTitle: 'Places, assignades i lliures',
     guideThermoBody:
-      'Compara assignacions en 1a opció respecte a places ofertades (≥ 90% alta, 60–89% moderada, < 60% baixa). Tria una etapa concreta (I3, Primària, ESO, CFPS...) per evitar sumar nivells diferents alhora.',
-    guideNoOfferTitle: 'Per què surt «Sense oferta inicial»',
+      'A cada targeta es compleix Places = Assignades + Lliures. En cursos d’entrada (I3, 1r ESO, 1r FP) surt tota l’oferta; a Primària només apareixen les places sobrants per a canvis de centre (per això hi ha xifres petites).',
+    guideNoOfferTitle: 'Sense oferta inicial i coordenades',
     guideNoOfferBody:
-      'El directori oficial inclou també llars d’infants (0–3), escoles de música/idiomes i centres sense places al dataset de preinscripció seleccionat; aquests apareixen en gris sense penalització.',
+      'El directori inclou també llars d’infants (0–3), escoles de música/idiomes i centres sense places en aquest procés (en gris). Algunes coordenades del dataset oficial poden tenir errates d’origen; el mapa centra el zoom automàticament al barri.',
     guideSourcesLabel: 'Fonts oficials:',
     quickStagesAria: 'Accés ràpid per etapa',
     chipAll: 'Totes',
+    chipI3: 'I3 (3 anys)',
+    chipEso1: '1r ESO',
+    chipBatx1: '1r Batxillerat',
+    chipCfpm1: '1r CFPM',
+    chipCfps1: '1r CFPS',
+    chipPrimaria: 'Primària (canvis)',
     distTitle: 'Distribució per pressió en 1a opció (sense rànquings)',
     mapHeading: 'Mapa de centres (2026/2027)',
     mapMarkersCount: '{mapped} de {total} amb coordenades',
@@ -69,6 +76,9 @@ export const MESSAGES = {
     emptyResults: 'No s’han trobat centres amb els filtres seleccionats.',
     errorLoad: 'No s’han pogut carregar les dades en aquest moment.',
     offeredLabel: 'Oferta',
+    offeredPreLabel: 'Places preinscripció',
+    assignedInline: 'Assignades: {total} ({first} en 1a)',
+    freeSeatsLabel: 'Lliures',
     firstChoiceLabel: '1a opció',
     vacantsLabel: 'Vacants est.',
     focusMapBtn: 'Situa al mapa',
@@ -166,18 +176,25 @@ export const MESSAGES = {
     kpiOccupancy: 'Ocupación total',
     kpiOccupancyNote: '{total} asignaciones totales',
     guideTitle: 'Qué hace Radar Escola CAT y cómo leer los datos 2026/2027',
+    guideNavBtn: '¿Cómo funciona?',
     guideWhatTitle: 'Qué hace esta app',
     guideWhatBody:
       'Unifica en un solo mapa tres conjuntos de datos oficiales en vivo del curso 2026/2027 de la Generalitat de Catalunya (CC BY 4.0) para puertas abiertas y preinscripción. Sin cuentas, sin rastreo y sin rankings de centros.',
-    guideThermoTitle: 'Cómo leer el termómetro',
+    guideThermoTitle: 'Plazas, asignadas y libres',
     guideThermoBody:
-      'Compara asignaciones en 1.ª opción respecto a plazas ofertadas (≥ 90% alta, 60–89% moderada, < 60% baja). Selecciona una etapa concreta (I3, Primaria, ESO, CFPS...) para evitar sumar niveles distintos a la vez.',
-    guideNoOfferTitle: 'Por qué aparece «Sin oferta inicial»',
+      'En cada tarjeta se cumple Plazas = Asignadas + Libres. En cursos de entrada (I3, 1.º ESO, 1.º FP) sale toda la oferta; en Primaria solo aparecen las plazas sobrantes para cambios de centro (por eso hay cifras pequeñas).',
+    guideNoOfferTitle: 'Sin oferta inicial y coordenadas',
     guideNoOfferBody:
-      'El directorio oficial incluye también guarderías (0–3), escuelas de música/idiomas y centros sin plazas en el conjunto de preinscripción seleccionado; aparecen en gris sin penalización.',
+      'El directorio incluye también guarderías (0–3), escuelas de música/idiomas y centros sin plazas en este proceso (en gris). Algunas coordenadas del dataset oficial pueden tener erratas de origen; el mapa centra el zoom automáticamente en el barrio.',
     guideSourcesLabel: 'Fuentes oficiales:',
     quickStagesAria: 'Acceso rápido por etapa',
     chipAll: 'Todas',
+    chipI3: 'I3 (3 años)',
+    chipEso1: '1.º ESO',
+    chipBatx1: '1.º Bachillerato',
+    chipCfpm1: '1.º CFPM',
+    chipCfps1: '1.º CFPS',
+    chipPrimaria: 'Primaria (cambios)',
     distTitle: 'Distribución por presión en 1.ª opción (sin rankings)',
     mapHeading: 'Mapa de centros (2026/2027)',
     mapMarkersCount: '{mapped} de {total} con coordenadas',
@@ -195,6 +212,9 @@ export const MESSAGES = {
     emptyResults: 'No se encontraron centros con los filtros seleccionados.',
     errorLoad: 'No fue posible cargar los datos en este momento.',
     offeredLabel: 'Oferta',
+    offeredPreLabel: 'Plazas preinscripción',
+    assignedInline: 'Asignadas: {total} ({first} en 1.ª)',
+    freeSeatsLabel: 'Libres',
     firstChoiceLabel: '1.ª opción',
     vacantsLabel: 'Vacantes est.',
     focusMapBtn: 'Ubicar en mapa',
@@ -302,8 +322,8 @@ export function applyStaticTranslations(lang) {
   if (chipsWrap) {
     chipsWrap.setAttribute('aria-label', t(lang, 'quickStagesAria'));
     for (const chip of chipsWrap.querySelectorAll('button[data-stage]')) {
-      const stage = chip.getAttribute('data-stage') || '';
-      chip.textContent = stage ? stageLabel(lang, stage) : t(lang, 'chipAll');
+      const key = chip.getAttribute('data-chip-key');
+      if (key) chip.textContent = t(lang, key);
     }
   }
 
