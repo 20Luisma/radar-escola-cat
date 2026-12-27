@@ -133,6 +133,7 @@ export interface CentreFilter {
   nivell?: string | undefined;
   demanda?: DemandaNivell | undefined;
   q?: string | undefined;
+  onlyWithOffer?: boolean | undefined;
   bbox?: BoundingBox | undefined;
   offset?: number | undefined;
   limit?: number | undefined;

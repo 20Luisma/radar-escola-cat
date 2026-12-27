@@ -52,6 +52,7 @@ const dom = {
   naturalesa: document.getElementById('filter-naturalesa'),
   demanda: document.getElementById('filter-demanda'),
   q: document.getElementById('filter-q'),
+  onlyOffer: document.getElementById('filter-only-offer'),
   reset: document.getElementById('filters-reset'),
   stageChips: document.getElementById('stage-chips'),
   kpis: document.getElementById('radiografia-kpis'),
@@ -129,6 +130,9 @@ function buildQueryParams(includePagination) {
   ]) {
     const val = input.value.trim();
     if (val) params.set(key, val);
+  }
+  if (dom.onlyOffer && dom.onlyOffer.checked) {
+    params.set('onlyWithOffer', 'true');
   }
   if (state.nivell) params.set('nivell', state.nivell);
   if (includePagination) {
@@ -276,6 +280,16 @@ function bindEvents() {
         state.nivell = '';
         syncStageChips();
       }
+      if (control === dom.demanda && dom.demanda.value === 'sense_oferta' && dom.onlyOffer) {
+        dom.onlyOffer.checked = false;
+      }
+      state.offset = 0;
+      void refreshData();
+    });
+  }
+
+  if (dom.onlyOffer) {
+    dom.onlyOffer.addEventListener('change', () => {
       state.offset = 0;
       void refreshData();
     });
