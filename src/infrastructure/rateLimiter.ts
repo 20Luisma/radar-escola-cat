@@ -47,14 +47,30 @@ export class SlidingWindowRateLimiter {
   }
 }
 
-/** Extracts the client IP safely, trusting `X-Forwarded-For` only when configured. */
+function readHeaderValue(req: IncomingMessage, name: string): string {
+  const raw = req.headers[name];
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+/**
+ * Extracts the client IP safely, trusting proxy headers only when configured.
+ * Prefers `X-Real-IP` and falls back to the last entry of `X-Forwarded-For`.
+ */
 export function extractClientIp(req: IncomingMessage, trustProxy: boolean): string {
   if (trustProxy) {
+    const realIp = readHeaderValue(req, 'x-real-ip');
+    if (realIp.length > 0) return realIp;
+
     const forwarded = req.headers['x-forwarded-for'];
-    const rawHeader = Array.isArray(forwarded) ? forwarded[0] : forwarded;
-    if (typeof rawHeader === 'string') {
-      const first = rawHeader.split(',')[0]?.trim();
-      if (first) return first;
+    const rawList = Array.isArray(forwarded) ? forwarded.join(',') : forwarded;
+    if (typeof rawList === 'string' && rawList.length > 0) {
+      const hops = rawList
+        .split(',')
+        .map((part) => part.trim())
+        .filter((part) => part.length > 0);
+      const lastHop = hops[hops.length - 1];
+      if (lastHop) return lastHop;
     }
   }
   return req.socket.remoteAddress ?? 'unknown';

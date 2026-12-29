@@ -6,12 +6,12 @@ describe('SlidingWindowRateLimiter', () => {
   it('enforces window limit, returns Retry-After, isolates IPs, and resets after expiry', () => {
     const limiter = new SlidingWindowRateLimiter(2, 10_000, 10);
 
-    expect(limiter.check('1.1.1.1', 1_000)).toEqual({ allowed: true, remaining: 1, retryAfterSeconds: 0 });
-    expect(limiter.check('1.1.1.1', 2_000)).toEqual({ allowed: true, remaining: 0, retryAfterSeconds: 0 });
-    expect(limiter.check('1.1.1.1', 3_000)).toEqual({ allowed: false, remaining: 0, retryAfterSeconds: 8 });
+    expect(limiter.check('192.0.2.1', 1_000)).toEqual({ allowed: true, remaining: 1, retryAfterSeconds: 0 });
+    expect(limiter.check('192.0.2.1', 2_000)).toEqual({ allowed: true, remaining: 0, retryAfterSeconds: 0 });
+    expect(limiter.check('192.0.2.1', 3_000)).toEqual({ allowed: false, remaining: 0, retryAfterSeconds: 8 });
 
-    expect(limiter.check('2.2.2.2', 3_000)).toEqual({ allowed: true, remaining: 1, retryAfterSeconds: 0 });
-    expect(limiter.check('1.1.1.1', 11_500)).toEqual({ allowed: true, remaining: 0, retryAfterSeconds: 0 });
+    expect(limiter.check('192.0.2.2', 3_000)).toEqual({ allowed: true, remaining: 1, retryAfterSeconds: 0 });
+    expect(limiter.check('192.0.2.1', 11_500)).toEqual({ allowed: true, remaining: 0, retryAfterSeconds: 0 });
   });
 
   it('bounds tracked IP buckets via eviction', () => {
@@ -25,17 +25,26 @@ describe('SlidingWindowRateLimiter', () => {
 });
 
 describe('extractClientIp', () => {
-  function fakeReq(forwarded: string | string[] | undefined, remoteAddress: string | undefined): IncomingMessage {
+  function fakeReq(
+    forwarded: string | string[] | undefined,
+    remoteAddress: string | undefined,
+    realIp?: string
+  ): IncomingMessage {
+    const headers: Record<string, string | string[]> = {};
+    if (forwarded !== undefined) headers['x-forwarded-for'] = forwarded;
+    if (realIp !== undefined) headers['x-real-ip'] = realIp;
     return {
-      headers: forwarded !== undefined ? { 'x-forwarded-for': forwarded } : {},
+      headers,
       socket: { remoteAddress }
     } as unknown as IncomingMessage;
   }
 
-  it('trusts X-Forwarded-For only when trustProxy is true', () => {
-    expect(extractClientIp(fakeReq('203.0.113.10, 10.0.0.1', '127.0.0.1'), false)).toBe('127.0.0.1');
-    expect(extractClientIp(fakeReq('203.0.113.10, 10.0.0.1', '127.0.0.1'), true)).toBe('203.0.113.10');
-    expect(extractClientIp(fakeReq(['198.51.100.5, 10.0.0.2'], '127.0.0.1'), true)).toBe('198.51.100.5');
+  it('prefers X-Real-IP and last X-Forwarded-For hop only when trustProxy is true', () => {
+    expect(fakeReq('192.0.2.1, 203.0.113.10', '127.0.0.1', '198.51.100.9').headers['x-real-ip']).toBe('198.51.100.9');
+    expect(extractClientIp(fakeReq('192.0.2.1, 203.0.113.10', '127.0.0.1'), false)).toBe('127.0.0.1');
+    expect(extractClientIp(fakeReq('192.0.2.1, 203.0.113.10', '127.0.0.1', '198.51.100.9'), true)).toBe('198.51.100.9');
+    expect(extractClientIp(fakeReq('192.0.2.1, 203.0.113.10', '127.0.0.1'), true)).toBe('203.0.113.10');
+    expect(extractClientIp(fakeReq(['192.0.2.2', '198.51.100.5'], '127.0.0.1'), true)).toBe('198.51.100.5');
     expect(extractClientIp(fakeReq(undefined, undefined), true)).toBe('unknown');
   });
 });
