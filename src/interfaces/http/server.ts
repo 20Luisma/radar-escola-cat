@@ -204,7 +204,13 @@ async function handleRequest(
   deps: ResolvedHttpServerDeps
 ): Promise<void> {
   const method = req.method ?? 'GET';
-  const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+  let url: URL;
+  try {
+    url = new URL(req.url ?? '/', 'http://127.0.0.1');
+  } catch {
+    sendJson(res, 400, { error: 'invalid_url' });
+    return;
+  }
 
   if (url.pathname === '/mcp') {
     await handleMcpRequest(req, res, deps);
