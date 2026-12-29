@@ -39,6 +39,20 @@ export async function handleApiRoute(
   deps: ApiRouteDeps
 ): Promise<ApiRouteResult> {
   if (pathname === '/api/health') {
+    const uptimeSeconds = Math.round(process.uptime());
+    const ready = Boolean(deps.radarService);
+    if (!ready) {
+      return {
+        statusCode: 503,
+        payload: {
+          status: 'degraded',
+          service: 'radar-escola-cat',
+          course: CURRENT_COURSE,
+          uptimeSeconds,
+          timestamp: new Date().toISOString()
+        }
+      };
+    }
     return {
       statusCode: 200,
       payload: {
@@ -46,6 +60,7 @@ export async function handleApiRoute(
         service: 'radar-escola-cat',
         mode: deps.config.offlineFixtures ? 'fixtures' : 'live',
         course: CURRENT_COURSE,
+        uptimeSeconds,
         timestamp: new Date().toISOString()
       }
     };

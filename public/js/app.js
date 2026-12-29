@@ -1,4 +1,5 @@
 import { syncCourseSelect } from './courseLabels.js';
+import { trapModalTabKey } from './focusTrap.js';
 import { applyStaticTranslations, t } from './i18n.js';
 import { createMapController } from './mapView.js';
 import {
@@ -376,7 +377,9 @@ function bindEvents() {
     if (event.target === dom.modal) closeCentreModal();
   });
   document.addEventListener('keydown', (event) => {
+    if (dom.modal.hidden) return;
     if (event.key === 'Escape') closeCentreModal();
+    else trapModalTabKey(event, dom.modal);
   });
 }
 
